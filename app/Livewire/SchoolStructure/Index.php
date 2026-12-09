@@ -13,7 +13,13 @@ class Index extends Component
 {
     public string $className = '';
 
+    /** @var array<int, string> */
+    public array $selectedClassIds = [];
+
     public string $majorName = '';
+
+    /** @var array<int, string> */
+    public array $selectedMajorIds = [];
 
     public string $yearStartsOn = '';
 
@@ -43,7 +49,47 @@ class Index extends Component
             return;
         }
         $class->delete();
+        $this->reset('selectedClassIds');
         session()->flash('success', 'Kelas berhasil dihapus.');
+    }
+
+    public function selectDeletableClasses(): void
+    {
+        $this->selectedClassIds = SchoolClass::query()
+            ->whereDoesntHave('students')
+            ->orderBy('name')
+            ->pluck('id')
+            ->map(fn (int $id): string => (string) $id)
+            ->all();
+    }
+
+    public function clearSelectedClasses(): void
+    {
+        $this->reset('selectedClassIds');
+    }
+
+    public function deleteSelectedClasses(): void
+    {
+        $validated = $this->validate([
+            'selectedClassIds' => ['required', 'array', 'min:1'],
+            'selectedClassIds.*' => ['required', 'integer', 'distinct', 'exists:school_classes,id'],
+        ]);
+        $classIds = array_map('intval', $validated['selectedClassIds']);
+        $deletedCount = DB::transaction(fn (): int => SchoolClass::query()
+            ->whereKey($classIds)
+            ->whereDoesntHave('students')
+            ->delete());
+        $skippedCount = count($classIds) - $deletedCount;
+
+        $this->reset('selectedClassIds');
+
+        if ($deletedCount === 0) {
+            session()->flash('error', 'Tidak ada kelas yang dihapus karena kelas terpilih masih dipakai peserta didik.');
+
+            return;
+        }
+
+        session()->flash('success', $deletedCount.' kelas berhasil dihapus.'.($skippedCount > 0 ? ' '.$skippedCount.' kelas dilewati karena masih dipakai peserta didik.' : ''));
     }
 
     public function addMajor(): void
@@ -63,7 +109,47 @@ class Index extends Component
             return;
         }
         $major->delete();
+        $this->reset('selectedMajorIds');
         session()->flash('success', 'Jurusan berhasil dihapus.');
+    }
+
+    public function selectDeletableMajors(): void
+    {
+        $this->selectedMajorIds = Major::query()
+            ->whereDoesntHave('students')
+            ->orderBy('name')
+            ->pluck('id')
+            ->map(fn (int $id): string => (string) $id)
+            ->all();
+    }
+
+    public function clearSelectedMajors(): void
+    {
+        $this->reset('selectedMajorIds');
+    }
+
+    public function deleteSelectedMajors(): void
+    {
+        $validated = $this->validate([
+            'selectedMajorIds' => ['required', 'array', 'min:1'],
+            'selectedMajorIds.*' => ['required', 'integer', 'distinct', 'exists:majors,id'],
+        ]);
+        $majorIds = array_map('intval', $validated['selectedMajorIds']);
+        $deletedCount = DB::transaction(fn (): int => Major::query()
+            ->whereKey($majorIds)
+            ->whereDoesntHave('students')
+            ->delete());
+        $skippedCount = count($majorIds) - $deletedCount;
+
+        $this->reset('selectedMajorIds');
+
+        if ($deletedCount === 0) {
+            session()->flash('error', 'Tidak ada jurusan yang dihapus karena jurusan terpilih masih dipakai peserta didik.');
+
+            return;
+        }
+
+        session()->flash('success', $deletedCount.' jurusan berhasil dihapus.'.($skippedCount > 0 ? ' '.$skippedCount.' jurusan dilewati karena masih dipakai peserta didik.' : ''));
     }
 
     public function addAcademicYear(): void
