@@ -40,7 +40,7 @@
         .grade-table { font-size: 10px; }
         .grade-table td:not(:nth-child(2)) { text-align: center; }
         .grade-table td:nth-child(2) { min-width: 170px; }
-        .signatures { display: flex; justify-content: space-between; gap: 50px; margin-top: 44px; text-align: center; line-height: 1.6; }
+        .signatures { display: flex; justify-content: flex-end; gap: 50px; margin-top: 44px; text-align: center; line-height: 1.6; }
         .signatures > div { width: 45%; }
         .signature-space { height: 60px; }
         .minutes-body { line-height: 1.9; text-align: justify; }
@@ -91,7 +91,7 @@
                             @endforeach
                         </tbody>
                     </table>
-                    <div class="signatures"><div>Mengetahui,<br>Ketua Sidang<div class="signature-space"></div><strong>(........................................)</strong></div><div>{{ $school?->school_name ?? '........................' }}, ........................<br>Petugas daftar hadir<div class="signature-space"></div><strong>(........................................)</strong></div></div>
+                    <div class="signatures"><div>Kepala Program Studi<div class="signature-space"></div><strong>(........................................)</strong><br>NIP. ........................................</div></div>
                 @elseif ($documentType === 'minutes')
                     <div class="metadata">Hari / tanggal: ............................................................<br>Waktu: .................................... s.d. ....................................<br>Tempat: ................................................................................................................</div>
                     <div class="minutes-body">
@@ -101,7 +101,7 @@
                         <div class="notes-lines"></div>
                         <p>Berita acara ini dibuat dengan sebenarnya untuk digunakan sebagaimana mestinya.</p>
                     </div>
-                    <div class="signatures"><div>Ketua Sidang<div class="signature-space"></div><strong>(........................................)</strong><br>NIP. ........................................</div><div>Penguji / Pembimbing<div class="signature-space"></div><strong>(........................................)</strong><br>NIP. ........................................</div></div>
+                    <div class="signatures"><div>Kepala Program Studi<div class="signature-space"></div><strong>(........................................)</strong><br>NIP. ........................................</div></div>
                 @else
                     <table class="grade-table">
                         <thead><tr><th style="width: 34px">No.</th><th>NIS / Nama peserta didik</th><th style="width: 115px">Tempat Prakerin</th>@foreach ($components as $component)<th>{{ $component->name }}</th>@endforeach<th style="width: 72px">Nilai akhir</th><th style="width: 130px">Tanda tangan penguji</th></tr></thead>
@@ -112,7 +112,7 @@
                             @endforeach
                         </tbody>
                     </table>
-                    <div class="signatures"><div>Ketua Sidang<div class="signature-space"></div><strong>(........................................)</strong></div><div>Guru pembimbing<div class="signature-space"></div><strong>(........................................)</strong></div></div>
+                    <div class="signatures"><div>Kepala Program Studi<div class="signature-space"></div><strong>(........................................)</strong><br>NIP. ........................................</div></div>
                 @endif
             </section>
         @endforeach
