@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\FirstAdminController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\InternshipDefenseDocumentController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
@@ -67,6 +68,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/guru-pembimbing-export.xlsx', [TeacherController::class, 'export'])->name('teachers.export');
     Route::get('/guru-pembimbing', TeachersIndex::class)->name('teachers.index');
     Route::get('/penilaian', AssessmentsIndex::class)->name('assessments.index');
+    Route::get('/sidang-prakerin', [InternshipDefenseDocumentController::class, 'index'])->name('internship-defense.index');
+    Route::get('/sidang-prakerin/cetak', [InternshipDefenseDocumentController::class, 'print'])->name('internship-defense.print');
     Route::get('/sertifikat', CertificatesIndex::class)->name('certificates.index');
     Route::get('/sertifikat/cetak-massal', PrintBatchCertificates::class)->name('certificates.print-batch');
     Route::get('/sertifikat/buat', CreateCertificate::class)->name('certificates.create');

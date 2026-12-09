@@ -59,6 +59,10 @@
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M5 3.75h14a1.5 1.5 0 0 1 1.5 1.5v14.5H3.5V5.25A1.5 1.5 0 0 1 5 3.75Z" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 8h9M7.5 12h4M7.5 16h4m4.5-4.5 1.2 1.2 2.3-2.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         <span class="flex-1">Penilaian siswa</span>
                     </a>
+                    <a wire:navigate href="{{ route('internship-defense.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('internship-defense.*')])>
+                        <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M6 3.5h9l4 4v13H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 3.75v4h4M8 12h8M8 15.5h8M8 19h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        <span class="flex-1">Berkas sidang prakerin</span>
+                    </a>
                 </nav>
             </div>
 
