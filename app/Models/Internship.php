@@ -73,10 +73,10 @@ class Internship extends Model
 
     public function recalculateFinalScore(): void
     {
-        $scores = $this->scores()->with('component')->whereNotNull('score')->get();
-        $weightTotal = $scores->sum(fn (InternshipScore $score): float => (float) $score->component->weight);
+        $components = ScoreComponent::query()->where('is_active', true)->get();
+        $scores = $this->scores()->with('component')->whereIn('score_component_id', $components->pluck('id'))->whereNotNull('score')->get();
 
-        if ($weightTotal <= 0) {
+        if ($components->isEmpty() || $scores->count() !== $components->count()) {
             $this->update(['score' => null]);
 
             return;
@@ -89,6 +89,13 @@ class Internship extends Model
                 ? ((float) $score->score / $maximum * 100) * (float) $score->component->weight
                 : 0;
         });
+        $weightTotal = $components->sum(fn (ScoreComponent $component): float => (float) $component->weight);
+
+        if ($weightTotal <= 0) {
+            $this->update(['score' => null]);
+
+            return;
+        }
 
         $this->update(['score' => round($weightedTotal / $weightTotal, 2)]);
     }

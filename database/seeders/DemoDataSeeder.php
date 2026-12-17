@@ -124,17 +124,18 @@ class DemoDataSeeder extends Seeder
         );
 
         $components = [
-            ['name' => 'Kedisiplinan', 'weight' => 25, 'sort_order' => 1],
-            ['name' => 'Ketepatan waktu', 'weight' => 20, 'sort_order' => 2],
-            ['name' => 'Kerajinan', 'weight' => 20, 'sort_order' => 3],
-            ['name' => 'Tanggung jawab', 'weight' => 20, 'sort_order' => 4],
-            ['name' => 'Kerja sama', 'weight' => 15, 'sort_order' => 5],
+            ['name' => 'SIKAP', 'weight' => 20, 'sort_order' => 1],
+            ['name' => 'KUALITAS KERJA', 'weight' => 20, 'sort_order' => 2],
+            ['name' => 'KOMPETENSI TEKNIS', 'weight' => 20, 'sort_order' => 3],
+            ['name' => 'SIDANG PRAKERIN', 'weight' => 20, 'sort_order' => 4],
+            ['name' => 'PRAKTIK SIDANG PRAKERIN', 'weight' => 20, 'sort_order' => 5],
         ];
         foreach ($components as $componentData) {
             $component = ScoreComponent::query()->firstOrCreate(
                 ['name' => $componentData['name']],
                 ['max_score' => 100, 'weight' => $componentData['weight'], 'sort_order' => $componentData['sort_order'], 'is_active' => true],
             );
+            $component->update(['max_score' => 100, 'weight' => 20, 'sort_order' => $componentData['sort_order'], 'is_active' => true]);
             InternshipScore::query()->firstOrCreate(
                 ['internship_id' => $completedInternship->id, 'score_component_id' => $component->id],
                 ['score' => 90 + $componentData['sort_order'], 'note' => 'Nilai demo untuk simulasi penilaian.'],

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AcademicYear;
 use App\Models\Internship;
 use App\Models\SchoolSetting;
+use App\Models\ScoreComponent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -69,11 +70,10 @@ class InternshipDefenseDocumentController extends Controller
         $classGroups = $internships->groupBy(fn (Internship $internship): string => $internship->student->class_id
             ? 'id:'.$internship->student->class_id
             : 'name:'.($internship->student->class_name ?? ''));
-        $components = $internships->flatMap(fn (Internship $internship) => $internship->scores->pluck('component'))
-            ->filter()
-            ->unique('id')
-            ->sortBy(fn ($component) => [$component->sort_order, $component->name])
-            ->values();
+        $components = ScoreComponent::query()->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
 
         return view('internship-defense.print', [
             'academicYear' => AcademicYear::query()->findOrFail($validated['academic_year_id']),
