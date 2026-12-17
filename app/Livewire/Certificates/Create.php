@@ -33,10 +33,18 @@ class Create extends Component
         $this->selectedInternshipIds = [];
     }
 
-    public function selectAllEligible(): void
+    public function toggleAllEligible(): void
     {
-        $this->selectedInternshipIds = $this->eligibleInternships()
-            ->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        $eligibleIds = $this->eligibleInternships()->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        $selectedIds = array_map('strval', $this->selectedInternshipIds);
+
+        if ($eligibleIds !== [] && array_diff($eligibleIds, $selectedIds) === []) {
+            $this->selectedInternshipIds = [];
+
+            return;
+        }
+
+        $this->selectedInternshipIds = $eligibleIds;
     }
 
     public function clearSelection(): void
@@ -117,10 +125,14 @@ class Create extends Component
     public function render(): View
     {
         Internship::syncStatusesFromDate();
+        $internships = $this->eligibleInternships();
+        $eligibleIds = $internships->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        $selectedIds = array_map('strval', $this->selectedInternshipIds);
 
         return view('livewire.certificates.create', [
-            'internships' => $this->eligibleInternships(),
+            'internships' => $internships,
             'selectedCount' => count($this->selectedInternshipIds),
+            'allEligibleSelected' => $eligibleIds !== [] && array_diff($eligibleIds, $selectedIds) === [],
         ])->layout('layouts.app', ['title' => 'Terbitkan sertifikat', 'breadcrumb' => 'Sertifikat']);
     }
 

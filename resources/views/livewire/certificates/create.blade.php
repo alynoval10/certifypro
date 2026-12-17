@@ -7,7 +7,7 @@
             <section>
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <label class="field-label flex-1">Cari siswa atau mitra<input class="field-input" wire:model.live.debounce.300ms="search" placeholder="Nama, NIS, atau nama DUDI..."></label>
-                    <div class="flex gap-2 pb-1"><button type="button" wire:click="selectAllEligible" class="secondary-button">Pilih semua</button><button type="button" wire:click="clearSelection" class="secondary-button">Kosongkan</button></div>
+                    <div class="flex gap-2 pb-1"><button type="button" wire:click="toggleAllEligible" class="secondary-button">{{ $allEligibleSelected ? 'Batalkan semua' : 'Pilih semua' }}</button><button type="button" wire:click="clearSelection" class="secondary-button">Kosongkan</button></div>
                 </div>
                 @error('selectedInternshipIds')<span class="field-error">{{ $message }}</span>@enderror
                 <div class="mt-3 overflow-hidden rounded-xl border border-slate-200">
@@ -26,7 +26,7 @@
                         </div>
                     @else
                         <div class="max-h-[26rem] overflow-auto">
-                            <table class="data-table w-full min-w-[700px]"><thead class="sticky top-0 bg-white"><tr><th class="w-10"></th><th>Siswa</th><th>DUDI</th><th>Tahun ajaran</th><th class="text-right">Nilai akhir</th></tr></thead><tbody>
+                            <table class="data-table w-full min-w-[700px]"><thead class="sticky top-0 bg-white"><tr><th class="w-10"><input type="checkbox" @checked($allEligibleSelected) wire:click="toggleAllEligible" aria-label="Pilih semua peserta yang memenuhi syarat"></th><th>Siswa</th><th>DUDI</th><th>Tahun ajaran</th><th class="text-right">Nilai akhir</th></tr></thead><tbody>
                                 @foreach ($internships as $internship)
                                     <tr wire:key="issue-internship-{{ $internship->id }}">
                                         <td><input type="checkbox" value="{{ $internship->id }}" wire:model.live="selectedInternshipIds" aria-label="Pilih {{ $internship->student->name }}"></td>
