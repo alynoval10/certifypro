@@ -73,10 +73,11 @@ class Internship extends Model
 
     public function recalculateFinalScore(): void
     {
-        $components = ScoreComponent::query()->where('is_active', true)->get();
+        $componentNames = array_keys(ScoreComponent::rubricDescriptions());
+        $components = ScoreComponent::query()->where('is_active', true)->whereIn('name', $componentNames)->get();
         $scores = $this->scores()->with('component')->whereIn('score_component_id', $components->pluck('id'))->whereNotNull('score')->get();
 
-        if ($components->isEmpty() || $scores->count() !== $components->count()) {
+        if ($components->count() !== count($componentNames) || $scores->count() !== $components->count()) {
             $this->update(['score' => null]);
 
             return;

@@ -8,6 +8,19 @@
     </div>
     @include('partials.flash')
 
+    @if ($importSummary)
+        <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
+            Impor selesai: {{ $importSummary['imported'] }} peserta diperbarui, {{ $importSummary['skipped'] }} baris dilewati.
+            @if ($importSummary['errors'])
+                <ul class="mt-2 list-inside list-disc">
+                    @foreach ($importSummary['errors'] as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    @endif
+
     <section class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -24,11 +37,26 @@
             </div>
         </div>
 
-        @if ($components->isEmpty())
-            <div class="p-8 text-center text-xs text-slate-500">Rubrik penilaian belum tersedia.</div>
+        @if (! $rubricReady)
+            <div class="p-8 text-center text-xs text-amber-800">Rubrik lima aspek belum diterapkan pada database. Admin perlu menjalankan migrasi aplikasi.</div>
         @elseif ($internships->isEmpty())
             <div class="p-8 text-center text-xs text-slate-500">Belum ada penempatan Prakerin pada tahun ajaran ini.</div>
         @else
+            <div class="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 p-4 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <p class="text-xs font-bold text-slate-800">Impor / ekspor Excel</p>
+                    <p class="mt-1 text-[10px] text-slate-500">Ekspor nilai tahun ajaran terpilih, edit lima kolom aspek, lalu impor kembali. Sel nilai kosong tidak mengubah nilai tersimpan.</p>
+                    <p wire:loading wire:target="spreadsheet" class="mt-1 text-[10px] text-indigo-600">Mengunggah berkas…</p>
+                    @error('spreadsheet')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <button type="button" wire:click="exportSpreadsheet" wire:loading.attr="disabled" class="secondary-button">Ekspor Excel</button>
+                    <form wire:submit="importSpreadsheet" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <input class="search-input max-w-xs" type="file" wire:model="spreadsheet" accept=".xlsx" required aria-label="Berkas nilai Excel">
+                        <button class="primary-button" type="submit" wire:loading.attr="disabled" wire:target="importSpreadsheet,spreadsheet">Impor Excel</button>
+                    </form>
+                </div>
+            </div>
             <div class="overflow-x-auto">
                 <table class="data-table min-w-[1250px]">
                     <thead>
@@ -37,7 +65,6 @@
                             @foreach ($components as $component)
                                 <th class="min-w-44 text-center">
                                     {{ $component->name }}
-                                    <span class="mt-1 block text-[9px] font-normal leading-4 text-slate-500">{{ $component->description() }}</span>
                                     <span class="mt-1 block text-[9px] font-normal text-slate-400">Nilai 0–100</span>
                                 </th>
                             @endforeach

@@ -71,6 +71,7 @@ class InternshipDefenseDocumentController extends Controller
             ? 'id:'.$internship->student->class_id
             : 'name:'.($internship->student->class_name ?? ''));
         $components = ScoreComponent::query()->where('is_active', true)
+            ->whereIn('name', array_keys(ScoreComponent::rubricDescriptions()))
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

@@ -126,8 +126,9 @@ class Create extends Component
 
     private function eligibleInternships()
     {
-        $activeComponents = ScoreComponent::query()->where('is_active', true)->pluck('id');
-        if ($activeComponents->isEmpty()) {
+        $componentNames = array_keys(ScoreComponent::rubricDescriptions());
+        $activeComponents = ScoreComponent::query()->where('is_active', true)->whereIn('name', $componentNames)->pluck('id');
+        if ($activeComponents->count() !== count($componentNames)) {
             return collect();
         }
 

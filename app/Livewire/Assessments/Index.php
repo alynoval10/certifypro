@@ -6,19 +6,28 @@ use App\Models\AcademicYear;
 use App\Models\Internship;
 use App\Models\InternshipScore;
 use App\Models\ScoreComponent;
+use App\Services\AssessmentSpreadsheetService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Index extends Component
 {
+    use WithFileUploads;
     use WithPagination;
 
     public ?int $academicYearId = null;
 
     public string $search = '';
+
+    public $spreadsheet = null;
+
+    /** @var array{imported: int, skipped: int, errors: list<string>}|null */
+    public ?array $importSummary = null;
 
     /** @var array<int, array<int, string|float|null>> */
     public array $scores = [];
@@ -40,6 +49,26 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function importSpreadsheet(): void
+    {
+        $validated = $this->validate([
+            'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
+            'spreadsheet' => ['required', 'file', 'mimes:xlsx', 'extensions:xlsx', 'max:10240'],
+        ]);
+        $this->importSummary = app(AssessmentSpreadsheetService::class)->import($this->spreadsheet, $validated['academicYearId']);
+        $this->reset('spreadsheet');
+        $this->loadScores();
+    }
+
+    public function exportSpreadsheet(): StreamedResponse
+    {
+        $validated = $this->validate([
+            'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
+        ]);
+
+        return app(AssessmentSpreadsheetService::class)->export($validated['academicYearId']);
+    }
+
     public function saveScores(): void
     {
         $validated = $this->validate([
@@ -48,7 +77,11 @@ class Index extends Component
             'scores.*' => ['array'],
             'scores.*.*' => ['nullable', 'numeric', 'min:0'],
         ]);
-        $components = ScoreComponent::query()->where('is_active', true)->get()->keyBy('id');
+        $componentNames = array_keys(ScoreComponent::rubricDescriptions());
+        $components = ScoreComponent::query()->where('is_active', true)->whereIn('name', $componentNames)->get()->keyBy('id');
+        if ($components->count() !== count($componentNames)) {
+            throw ValidationException::withMessages(['scores' => 'Rubrik lima aspek belum diterapkan pada database. Admin perlu menjalankan migrasi aplikasi.']);
+        }
         foreach ($validated['scores'] as $internshipId => $componentsScores) {
             foreach ($componentsScores as $componentId => $score) {
                 if ($score === null || $score === '') {
@@ -95,7 +128,12 @@ class Index extends Component
 
     public function render(): View
     {
-        $components = ScoreComponent::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        $components = ScoreComponent::query()
+            ->where('is_active', true)
+            ->whereIn('name', array_keys(ScoreComponent::rubricDescriptions()))
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
         $internships = Internship::query()
             ->with(['student.schoolClass', 'company', 'scores'])
             ->when($this->academicYearId, fn ($query) => $query->where('academic_year_id', $this->academicYearId))
@@ -109,6 +147,7 @@ class Index extends Component
         return view('livewire.assessments.index', [
             'academicYears' => AcademicYear::query()->orderByDesc('starts_on')->get(),
             'components' => $components,
+            'rubricReady' => $components->count() === count(ScoreComponent::rubricDescriptions()),
             'internships' => $internships,
         ])->layout('layouts.app', ['title' => 'Penilaian siswa', 'breadcrumb' => 'Penilaian siswa']);
     }
