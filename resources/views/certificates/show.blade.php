@@ -14,13 +14,17 @@
             .certificate-sheet { width: 100%; min-height: 0; max-width: none !important; }
             .certificate-frame { padding: 2.5mm; }
             .certificate-inner { min-height: 0; height: 190mm; }
-            .certificate-back { width: 100%; min-height: 0; height: 190mm; break-before: page; page-break-before: always; }
+            .certificate-back { width: 100%; min-height: 0; height: 190mm; }
+            @if (($printSide ?? 'both') === 'both')
+                .certificate-back { break-before: page; page-break-before: always; }
+            @endif
             .no-print { display: none !important; }
             .certificate-inner, .certificate-frame { break-inside: avoid; }
         }
     </style>
-    @unless ($batchMode ?? false)<div class="no-print mx-auto mb-5 flex max-w-5xl flex-wrap items-center justify-between gap-3"><a wire:navigate href="{{ route('certificates.index') }}" class="back-link">← Kembali ke daftar</a><div class="flex gap-2"><a href="{{ route('certificates.verify', $certificate->verification_code) }}" target="_blank" class="secondary-button">Lihat verifikasi</a><button type="button" onclick="window.print()" class="primary-button">Cetak depan &amp; belakang / Simpan PDF</button></div></div>
+    @unless ($batchMode ?? false)<div class="no-print mx-auto mb-5 flex max-w-5xl flex-wrap items-center justify-between gap-3"><a wire:navigate href="{{ route('certificates.index') }}" class="back-link">← Kembali ke daftar</a><div class="flex gap-2"><a href="{{ route('certificates.verify', $certificate->verification_code) }}" target="_blank" class="secondary-button">Lihat verifikasi</a><select class="search-input" wire:model.live="printSide" aria-label="Pilih sisi sertifikat untuk dicetak"><option value="front">Depan saja</option><option value="back">Belakang saja</option><option value="both">Depan dan belakang</option></select><button type="button" onclick="window.print()" class="primary-button">Cetak {{ $printSide === 'both' ? 'depan & belakang' : ($printSide === 'front' ? 'depan' : 'belakang') }}</button></div></div>
     @if (session('success'))<div class="no-print mx-auto mb-4 max-w-5xl rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">{{ session('success') }}</div>@endif @endunless
+    @if (($printSide ?? 'both') !== 'back')
     <main class="certificate-sheet mx-auto">
         <div class="certificate-frame shadow-xl shadow-slate-300/70" style="--template-primary: {{ $template?->primary_color ?? '#1e1b4b' }}; --template-accent: {{ $template?->accent_color ?? '#b58b45' }}">
             <div class="certificate-inner flex flex-col px-8 py-7 text-center sm:px-14 sm:py-9">
@@ -48,7 +52,9 @@
             </div>
         </div>
     </main>
-    <main class="certificate-back mx-auto mt-6 sm:mt-8">
+    @endif
+    @if (($printSide ?? 'both') !== 'front')
+    <main @class(['certificate-back mx-auto', 'mt-6 sm:mt-8' => ($printSide ?? 'both') === 'both'])>
         <div class="certificate-frame h-full shadow-xl shadow-slate-300/70" style="--template-primary: {{ $template?->primary_color ?? '#1e1b4b' }}; --template-accent: {{ $template?->accent_color ?? '#b58b45' }}"><div class="certificate-inner flex h-full flex-col px-8 py-7 sm:px-14 sm:py-9">
             <div class="flex items-center justify-between gap-4 border-b pb-4" style="border-color: color-mix(in srgb, var(--template-accent) 28%, transparent)"><div><p class="text-[9px] font-bold uppercase tracking-[0.3em]" style="color: var(--template-accent)">Lampiran sertifikat</p><h2 class="mt-1 text-xl font-extrabold uppercase tracking-[0.08em]" style="color: var(--template-primary)">{{ $template?->back_heading ?? 'Rincian Penilaian Prakerin' }}</h2></div><p class="text-right text-[10px] font-semibold text-slate-500">{{ $certificate->certificate_number }}</p></div>
             <div class="mt-4 grid gap-2 rounded-xl bg-slate-50 px-4 py-3 text-[10px] sm:grid-cols-2"><p><span class="text-slate-500">Nama peserta:</span> <strong>{{ $certificate->internship->student->name }}</strong></p><p><span class="text-slate-500">NIS / NISN:</span> <strong>{{ $certificate->internship->student->student_number }}</strong></p><p><span class="text-slate-500">Kelas / jurusan:</span> <strong>{{ $certificate->internship->student->schoolClass?->name ?? $certificate->internship->student->class_name }} · {{ $certificate->internship->student->majorRelation?->name ?? $certificate->internship->student->major }}</strong></p><p><span class="text-slate-500">Mitra industri:</span> <strong>{{ $certificate->internship->company->name }}</strong></p></div>
@@ -63,6 +69,7 @@
             <div class="mt-3 border-t border-amber-700/20 pt-2 text-[8px] text-slate-400">Lampiran sah sebagai satu kesatuan dengan {{ $certificate->certificate_number }} · {{ route('certificates.verify', $certificate->verification_code) }}</div>
         </div></div>
     </main>
+    @endif
     @unless ($batchMode ?? false)
     @if ($certificate->status === 'issued')
         <section class="no-print mx-auto mt-5 max-w-5xl rounded-2xl border border-rose-200 bg-white p-5"><h2 class="text-xs font-bold text-rose-700">Cabut sertifikat</h2><p class="mt-1 text-[10px] text-slate-500">Pencabutan menandai sertifikat tidak berlaku pada halaman verifikasi.</p><form wire:submit="revoke" class="mt-3 flex flex-col gap-2 sm:flex-row"><input class="field-input flex-1" wire:model="revokeReason" maxlength="1000" placeholder="Alasan pencabutan" required>@error('revokeReason')<span class="field-error">{{ $message }}</span>@enderror<button type="submit" wire:confirm="Cabut sertifikat ini? Tindakan ini tidak dapat dibatalkan." class="rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-700">Cabut sertifikat</button></form></section>

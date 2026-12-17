@@ -14,8 +14,14 @@ class PrintBatch extends Component
     /** @var list<int> */
     public array $certificateIds = [];
 
+    public string $printSide = 'both';
+
+    public bool $reverseBackOrder = true;
+
     public function mount(): void
     {
+        $side = request()->query('side', 'both');
+        $this->printSide = is_string($side) && in_array($side, ['front', 'back', 'both'], true) ? $side : 'both';
         $this->certificateIds = collect(explode(',', (string) request()->query('ids', '')))
             ->filter(fn (string $id): bool => ctype_digit($id))
             ->map(fn (string $id): int => (int) $id)
@@ -23,13 +29,25 @@ class PrintBatch extends Component
         abort_if($this->certificateIds === [] || count($this->certificateIds) > 200, 404);
     }
 
+    public function updatedPrintSide(string $side): void
+    {
+        if (! in_array($side, ['front', 'back', 'both'], true)) {
+            $this->printSide = 'both';
+        }
+    }
+
     public function render(): View
     {
+        $certificateOrder = $this->certificateIds;
+        if ($this->printSide === 'back' && $this->reverseBackOrder) {
+            $certificateOrder = array_reverse($certificateOrder);
+        }
+
         $certificates = Certificate::query()->with([
             'template', 'internship.student.schoolClass', 'internship.student.majorRelation',
             'internship.company', 'internship.academicYear', 'internship.scores.component',
         ])->whereIn('id', $this->certificateIds)->where('status', 'issued')->get()->sortBy(
-            fn (Certificate $certificate): int => array_search($certificate->id, $this->certificateIds, true) ?: 0,
+            fn (Certificate $certificate): int => array_search($certificate->id, $certificateOrder, true) ?: 0,
         )->values();
         abort_if($certificates->count() !== count($this->certificateIds), 404);
         $qrCodes = $certificates->mapWithKeys(fn (Certificate $certificate): array => [
@@ -41,6 +59,8 @@ class PrintBatch extends Component
             'qrCodes' => $qrCodes,
             'school' => SchoolSetting::query()->first(),
             'activeTemplate' => CertificateTemplate::query()->where('is_active', true)->first(),
+            'printSide' => $this->printSide,
+            'reverseBackOrder' => $this->reverseBackOrder,
         ])->layout('layouts.certificate', ['title' => 'Cetak banyak sertifikat']);
     }
 }

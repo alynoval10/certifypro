@@ -17,9 +17,18 @@ class Show extends Component
 
     public string $revokeReason = '';
 
+    public string $printSide = 'both';
+
     public function mount(Certificate $certificate): void
     {
         $this->certificate = $certificate;
+    }
+
+    public function updatedPrintSide(string $side): void
+    {
+        if (! in_array($side, ['front', 'back', 'both'], true)) {
+            $this->printSide = 'both';
+        }
     }
 
     public function revoke(): void
@@ -55,6 +64,7 @@ class Show extends Component
             'school' => SchoolSetting::query()->first(),
             'template' => $certificate->template ?? CertificateTemplate::query()->where('is_active', true)->first(),
             'qrCode' => app(CertificateQrCode::class)->dataUri($certificate),
+            'printSide' => $this->printSide,
         ])->layout('layouts.certificate', ['title' => $certificate->certificate_number]);
     }
 }

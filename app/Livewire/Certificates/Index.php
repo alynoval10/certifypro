@@ -32,20 +32,71 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatedSelectedIds(): void
+    {
+        $this->selectedIds = array_values(array_unique(array_map('strval', $this->selectedIds)));
+
+        if (count($this->selectedIds) > 200) {
+            $this->selectedIds = array_slice($this->selectedIds, 0, 200);
+            session()->flash('error', 'Cetak massal dibatasi 200 sertifikat per sekali cetak.');
+        }
+    }
+
+    public function toggleAllCertificates(): void
+    {
+        $query = $this->filteredCertificates()->where('status', 'issued');
+        $totalIssued = (clone $query)->count();
+        $eligibleIds = $query->latest('issued_at')->latest('id')->limit(200)->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        $selectedIds = array_map('strval', $this->selectedIds);
+
+        if ($eligibleIds !== [] && array_diff($eligibleIds, $selectedIds) === []) {
+            $this->selectedIds = [];
+
+            return;
+        }
+
+        $this->selectedIds = $eligibleIds;
+        if ($totalIssued > 200) {
+            session()->flash('error', 'Cetak massal dibatasi 200 sertifikat. Dipilih 200 sertifikat terbit terbaru dari '.$totalIssued.' hasil.');
+        }
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selectedIds = [];
+    }
+
     public function render(): View
+    {
+        $certificates = $this->filteredCertificates()
+            ->with(['internship.student', 'internship.company'])
+            ->latest('issued_at')->latest('id')->paginate(12);
+        $eligibleIds = $this->filteredCertificates()
+            ->where('status', 'issued')
+            ->latest('issued_at')->latest('id')->limit(200)
+            ->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        $totalIssued = $this->filteredCertificates()->where('status', 'issued')->count();
+        $selectedIds = array_map('strval', $this->selectedIds);
+
+        return view('livewire.certificates.index', [
+            'certificates' => $certificates,
+            'allSelectableIdsSelected' => $eligibleIds !== [] && array_diff($eligibleIds, $selectedIds) === [],
+            'selectableCount' => count($eligibleIds),
+            'totalIssued' => $totalIssued,
+        ])->layout('layouts.app', ['title' => 'Sertifikat', 'breadcrumb' => 'Sertifikat']);
+    }
+
+    private function filteredCertificates(): Builder
     {
         $search = trim($this->search);
 
-        return view('livewire.certificates.index', [
-            'certificates' => Certificate::query()->with(['internship.student', 'internship.company'])
-                ->when($search !== '', function (Builder $query) use ($search): void {
-                    $query->where(function (Builder $scope) use ($search): void {
-                        $scope->where('certificate_number', 'like', "%{$search}%")
-                            ->orWhereHas('internship.student', fn (Builder $students) => $students->where('name', 'like', "%{$search}%")->orWhere('student_number', 'like', "%{$search}%"));
-                    });
-                })
-                ->when(in_array($this->statusFilter, ['issued', 'revoked'], true), fn (Builder $query) => $query->where('status', $this->statusFilter))
-                ->latest('issued_at')->latest('id')->paginate(12),
-        ])->layout('layouts.app', ['title' => 'Sertifikat', 'breadcrumb' => 'Sertifikat']);
+        return Certificate::query()
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $scope) use ($search): void {
+                    $scope->where('certificate_number', 'like', "%{$search}%")
+                        ->orWhereHas('internship.student', fn (Builder $students) => $students->where('name', 'like', "%{$search}%")->orWhere('student_number', 'like', "%{$search}%"));
+                });
+            })
+            ->when(in_array($this->statusFilter, ['issued', 'revoked'], true), fn (Builder $query) => $query->where('status', $this->statusFilter));
     }
 }
