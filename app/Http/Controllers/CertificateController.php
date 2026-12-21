@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Certificate;
 use App\Models\Internship;
+use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,52 @@ use Illuminate\Support\Str;
 
 class CertificateController extends Controller
 {
+    public function lookup(Request $request): View|RedirectResponse
+    {
+        $rawCode = trim($request->query('code', ''));
+        if ($rawCode === '') {
+            return view('certificates.lookup', ['code' => '', 'codeError' => null]);
+        }
+
+        $code = strtoupper(preg_replace('/[^A-Fa-f0-9]/', '', $rawCode) ?? '');
+        if (preg_match('/^[A-F0-9]{8}$/', $code) !== 1) {
+            return view('certificates.lookup', [
+                'code' => $rawCode,
+                'codeError' => 'Masukkan 8 karakter kode verifikasi yang tercetak di sertifikat.',
+            ]);
+        }
+
+        $certificateCodes = Certificate::query()
+            ->whereRaw("upper(replace(verification_code, '-', '')) like ?", [$code.'%'])
+            ->limit(2)
+            ->pluck('verification_code');
+        $rankCertificateCodes = RankCertificate::query()
+            ->whereRaw("upper(replace(verification_code, '-', '')) like ?", [$code.'%'])
+            ->limit(2)
+            ->pluck('verification_code');
+        $matchCount = $certificateCodes->count() + $rankCertificateCodes->count();
+
+        if ($matchCount > 1) {
+            return view('certificates.lookup', [
+                'code' => $rawCode,
+                'codeError' => 'Kode cocok dengan lebih dari satu sertifikat. Silakan pindai QR untuk membuka verifikasi yang tepat.',
+            ]);
+        }
+
+        if ($rankCertificateCodes->isNotEmpty()) {
+            return redirect()->route('rank-certificates.verify', ['verificationCode' => $rankCertificateCodes->first()]);
+        }
+
+        if ($certificateCodes->isNotEmpty()) {
+            return redirect()->route('certificates.verify', ['verificationCode' => $certificateCodes->first()]);
+        }
+
+        return view('certificates.lookup', [
+            'code' => $rawCode,
+            'codeError' => 'Sertifikat dengan kode tersebut tidak ditemukan. Periksa kembali kode di pojok kanan bawah sertifikat.',
+        ]);
+    }
+
     public function index(Request $request): View
     {
         $search = $request->string('q')->trim()->toString();
