@@ -20,10 +20,11 @@
             .rank-certificate-main .mt-3 { margin-top: 1mm !important; }
             .rank-certificate-main .mt-2 { margin-top: 1mm !important; }
             .rank-certificate-award { padding: 2mm 6mm !important; }
-            .rank-certificate-wish { margin-top: 2mm !important; font-size: 10px !important; line-height: 1.3 !important; }
-            .rank-certificate-signature { margin-bottom: 4mm !important; padding-bottom: 0 !important; font-size: 10px !important; }
+            .rank-certificate-wish { margin-top: 2mm !important; font-size: 13px !important; line-height: 1.45 !important; }
+            .rank-certificate-signature { margin-bottom: 4mm !important; padding-bottom: 0 !important; font-size: 12px !important; }
             .rank-certificate-sign-space { height: 9mm !important; }
-            .rank-certificate-signature > div > p { margin-top: 0.5mm !important; padding-top: 1mm !important; font-size: 9px !important; }
+            .rank-certificate-signature > div > p { margin-top: 0.5mm !important; padding-top: 1mm !important; font-size: 12px !important; }
+            .rank-certificate-principal-nip { font-size: 11px !important; }
             .rank-certificate-footer { margin-top: 2mm !important; padding-top: 1mm !important; font-size: 8px !important; }
             .rank-certificate-page .no-print { display: none !important; }
             .rank-certificate-frame, .rank-certificate-inner { break-inside: avoid; }
@@ -72,7 +73,7 @@
                         <p class="mt-1 text-sm text-slate-700">Kepala Sekolah</p>
                         <div class="rank-certificate-sign-space h-16"></div>
                         <p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $rankCertificate->principal_name ?: '________________________' }}</p>
-                        @if ($rankCertificate->principal_nip)<p class="mt-1 text-xs text-slate-700">NIP. {{ $rankCertificate->principal_nip }}</p>@endif
+                        @if ($rankCertificate->principal_nip)<p class="rank-certificate-principal-nip mt-1 text-xs text-slate-700">NIP. {{ $rankCertificate->principal_nip }}</p>@endif
                     </div>
                 </div>
                 <div class="rank-certificate-footer relative z-10 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-left text-[10px] text-slate-600" style="border-color: #b58b453d"><span>{{ $rankCertificate->certificate_number }}</span><span>CertifyPro · Sertifikat Peringkat Kelas</span></div>
