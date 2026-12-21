@@ -12,8 +12,8 @@
             html, body { background: #fff !important; }
             body { padding: 0 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
             .certificate-sheet { width: 283mm !important; height: 190mm; min-height: 0; max-width: none !important; }
-            .certificate-frame { padding: 2.5mm; }
-            .certificate-inner { min-height: 0; height: 190mm; }
+            .certificate-frame { height: 190mm; box-sizing: border-box; padding: 2.5mm; }
+            .certificate-inner { min-height: 0; height: 185mm; }
             .certificate-sheet .certificate-inner { padding: 4mm 8mm !important; }
             .certificate-front-main { padding-top: 1mm !important; padding-bottom: 1mm !important; }
             .certificate-front-main .mt-5 { margin-top: 2mm !important; }
@@ -31,11 +31,11 @@
             .certificate-back-scores td span { margin-top: 0 !important; font-size: 8px !important; line-height: 1.25 !important; }
             .certificate-back-average { margin-top: 3mm !important; padding: 2mm 3mm !important; }
             .certificate-back-note { margin-top: 2mm !important; padding: 2mm 3mm !important; }
-            .certificate-back-signatures { padding-top: 3mm !important; font-size: 9px !important; }
+            .certificate-back-signatures { margin-top: 10mm !important; padding-top: 3mm !important; font-size: 9px !important; }
             .certificate-back-signatures > div > div { height: 10mm !important; }
             .certificate-back-signatures > div > p { padding-top: 1mm !important; font-size: 10px !important; }
             .certificate-back-signatures > div > p.mt-1 { margin-top: 0.5mm !important; padding-top: 0 !important; font-size: 8px !important; }
-            .certificate-back-footer { margin-top: 2mm !important; padding-top: 1mm !important; font-size: 8px !important; }
+            .certificate-back-footer { margin-top: auto !important; padding-top: 1mm !important; font-size: 8px !important; }
             @if (($printSide ?? 'both') === 'both')
                 .certificate-back { break-before: page; page-break-before: always; }
             @endif
