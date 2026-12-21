@@ -2,6 +2,7 @@
 
 namespace App\Livewire\RankCertificates;
 
+use App\Models\AcademicYear;
 use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
 use Illuminate\Contracts\View\View;
@@ -20,6 +21,7 @@ class Show extends Component
     {
         return view('livewire.rank-certificates.show', [
             'school' => SchoolSetting::query()->first(),
+            'activeAcademicYear' => AcademicYear::active(),
         ])->layout('layouts.certificate', [
             'title' => $this->rankCertificate->certificate_number,
         ]);

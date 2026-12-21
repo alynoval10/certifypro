@@ -11,6 +11,7 @@ class RankCertificate extends Model
         'student_name',
         'student_number',
         'class_name',
+        'academic_year',
         'rank',
         'principal_name',
         'principal_nip',

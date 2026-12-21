@@ -2,6 +2,7 @@
 
 namespace App\Livewire\RankCertificates;
 
+use App\Models\AcademicYear;
 use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
 use App\Models\Student;
@@ -34,11 +35,14 @@ class Index extends Component
         }
         $school = SchoolSetting::query()->first();
 
-        $rankCertificate = DB::transaction(function () use ($validated, $school, $student): RankCertificate {
+        $academicYear = AcademicYear::active();
+
+        $rankCertificate = DB::transaction(function () use ($validated, $school, $student, $academicYear): RankCertificate {
             $rankCertificate = RankCertificate::query()->create([
                 'student_name' => $student->name,
                 'student_number' => $student->student_number,
                 'class_name' => $student->class_name,
+                'academic_year' => $academicYear?->name,
                 'rank' => $validated['rank'],
                 'principal_name' => $school?->principal_name,
                 'principal_nip' => $school?->principal_nip,
