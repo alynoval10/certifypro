@@ -66,6 +66,36 @@ class Index extends Component
         $this->selectedIds = [];
     }
 
+    public function delete(int $certificateId): void
+    {
+        $certificate = Certificate::query()->findOrFail($certificateId);
+        $certificateNumber = $certificate->certificate_number;
+        $certificate->delete();
+
+        $this->selectedIds = array_values(array_diff(array_map('strval', $this->selectedIds), [(string) $certificateId]));
+        $this->resetPage();
+        session()->flash('success', 'Sertifikat '.$certificateNumber.' berhasil dihapus.');
+    }
+
+    public function deleteSelected(): void
+    {
+        $ids = collect($this->selectedIds)
+            ->map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0)
+            ->filter(fn (int $id): bool => $id > 0)
+            ->unique()
+            ->take(200)
+            ->all();
+
+        if ($ids === []) {
+            return;
+        }
+
+        $deletedCount = Certificate::query()->whereKey($ids)->delete();
+        $this->selectedIds = [];
+        $this->resetPage();
+        session()->flash('success', $deletedCount.' sertifikat berhasil dihapus.');
+    }
+
     public function render(): View
     {
         $certificates = $this->filteredCertificates()

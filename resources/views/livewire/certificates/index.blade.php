@@ -10,6 +10,7 @@
                 {{ $allSelectableIdsSelected ? 'Batalkan pilih semua' : 'Pilih semua ('.$selectableCount.')' }}
             </button>
             <button type="button" wire:click="clearSelection" @disabled(count($selectedIds) === 0) class="secondary-button">Kosongkan</button>
+            <button type="button" wire:click="deleteSelected" wire:confirm="Hapus {{ count($selectedIds) }} sertifikat terpilih? Tindakan ini tidak dapat dibatalkan." @disabled(count($selectedIds) === 0) class="secondary-button text-rose-600">Hapus pilihan ({{ count($selectedIds) }})</button>
             <a href="{{ $selectedIds ? route('certificates.print-batch', ['ids' => implode(',', $selectedIds)]) : '#' }}" target="_blank" rel="noopener" @class(['secondary-button', 'pointer-events-none opacity-50' => ! $selectedIds]) aria-disabled="{{ $selectedIds ? 'false' : 'true' }}">Cetak pilihan ({{ count($selectedIds) }})</a>
             <a wire:navigate href="{{ route('certificates.create') }}" class="primary-button">＋ Buat sertifikat</a>
         </div>
@@ -59,7 +60,7 @@
                             <td>{{ $certificate->internship->company->name }}</td>
                             <td>{{ $certificate->issued_at->format('d/m/Y') }}</td>
                             <td><span @class(['status-badge', 'bg-emerald-50 text-emerald-700' => $certificate->status === 'issued', 'bg-rose-50 text-rose-700' => $certificate->status === 'revoked'])>{{ $certificate->status === 'issued' ? 'Terbit' : 'Dicabut' }}</span></td>
-                            <td><div class="flex justify-end"><a class="table-action" target="_blank" rel="noopener" href="{{ route('certificates.show', $certificate) }}">Lihat / cetak</a></div></td>
+                            <td><div class="flex justify-end gap-2"><a class="table-action" target="_blank" rel="noopener" href="{{ route('certificates.show', $certificate) }}">Lihat / cetak</a><button type="button" class="table-action text-rose-600" wire:click="delete({{ $certificate->id }})" wire:confirm="Hapus sertifikat {{ $certificate->certificate_number }}? Tindakan ini tidak dapat dibatalkan.">Hapus</button></div></td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="empty-state"><strong>Belum ada sertifikat</strong><span>Selesaikan penilaian dan terbitkan sertifikat Prakerin.</span><a wire:navigate href="{{ route('internships.index') }}" class="mt-3 font-semibold text-indigo-600">Lihat data Prakerin →</a></td></tr>
