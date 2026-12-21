@@ -32,16 +32,16 @@
             </div>
 
             <div class="rank-certificate-signature relative z-10 mb-6 flex items-end justify-center gap-10 pb-2 text-center">
-                <div class="flex flex-col items-center">
-                    <img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $rankCertificate->certificate_number }}" class="shrink-0 bg-white p-1" style="width: 28mm; height: 28mm">
-                    <p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p>
-                </div>
                 <div class="w-64">
                     <p class="text-sm text-slate-700">{{ $rankCertificate->signature_text ?: $rankCertificate->issued_at->locale('id')->translatedFormat('d F Y') }}</p>
                     <p class="mt-1 text-sm text-slate-700">Kepala Sekolah</p>
                     <div class="rank-certificate-sign-space h-16"></div>
                     <p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $rankCertificate->principal_name ?: '________________________' }}</p>
                     @if ($rankCertificate->principal_nip)<p class="rank-certificate-principal-nip mt-1 text-xs text-slate-700">NIP. {{ $rankCertificate->principal_nip }}</p>@endif
+                </div>
+                <div class="flex flex-col items-center">
+                    <img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $rankCertificate->certificate_number }}" class="shrink-0 bg-white p-1" style="width: 28mm; height: 28mm">
+                    <p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p>
                 </div>
             </div>
             <div class="rank-certificate-footer relative z-10 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-left text-[10px] text-slate-600" style="border-color: #b58b453d"><span>Verifikasi digital: {{ $verificationUrl }}</span><span class="whitespace-nowrap">Kode {{ mb_strtoupper(mb_substr($rankCertificate->verification_code, 0, 8)) }}</span></div>
