@@ -10,8 +10,6 @@ class RankCertificate extends Model
         'certificate_number',
         'student_name',
         'student_number',
-        'birth_place',
-        'birth_date',
         'class_name',
         'rank',
         'principal_name',
@@ -23,7 +21,6 @@ class RankCertificate extends Model
     protected function casts(): array
     {
         return [
-            'birth_date' => 'date',
             'issued_at' => 'date',
         ];
     }

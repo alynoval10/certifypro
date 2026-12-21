@@ -25,22 +25,17 @@
                 @if ($students->isEmpty())<p class="mt-1 text-[10px] font-normal text-amber-700">Belum ada siswa aktif kelas X atau XI. Tambahkan atau impor data di <a class="font-semibold underline" href="{{ route('students.index') }}">Peserta didik</a>.</p>@endif
             </label>
             @if ($selectedStudent)
-                <div class="sm:col-span-2 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:grid-cols-3">
+                <div class="sm:col-span-2 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:grid-cols-2">
                     <p><span class="text-slate-500">NIS:</span> <strong>{{ $selectedStudent->student_number }}</strong></p>
                     <p><span class="text-slate-500">Kelas:</span> <strong>{{ $selectedStudent->class_name }}</strong></p>
-                    <p><span class="text-slate-500">Tempat lahir:</span> <strong>{{ $selectedStudent->birth_place ?: 'Belum diisi' }}</strong></p>
-                    <p class="sm:col-span-3"><span class="text-slate-500">Tanggal lahir:</span> <strong>{{ $selectedStudent->birth_date?->locale('id')->translatedFormat('d F Y') ?? 'Belum diisi' }}</strong></p>
                 </div>
             @endif
             <label class="field-label">Peringkat<input class="field-input" type="number" wire:model="rank" min="1" max="999" placeholder="Contoh: 1" required>@error('rank')<span class="field-error">{{ $message }}</span>@enderror</label>
         </div>
         <div class="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-[11px] text-slate-500">Tanda tangan kepala sekolah diambil dari Pengaturan sekolah saat sertifikat dibuat.</p>
-            <button type="submit" wire:loading.attr="disabled" @disabled(! $selectedStudent || ! $selectedStudent->birth_place || ! $selectedStudent->birth_date) class="primary-button"><span wire:loading.remove wire:target="save">Buat sertifikat</span><span wire:loading wire:target="save">Menyimpan…</span></button>
+            <button type="submit" wire:loading.attr="disabled" @disabled(! $selectedStudent) class="primary-button"><span wire:loading.remove wire:target="save">Buat sertifikat</span><span wire:loading wire:target="save">Menyimpan…</span></button>
         </div>
-        @if ($selectedStudent && (! $selectedStudent->birth_place || ! $selectedStudent->birth_date))
-            <p class="text-[11px] text-amber-700">Lengkapi tempat dan tanggal lahir di data peserta didik. Unduh template Excel terbaru, isi kolom tersebut, lalu impor ulang. Data siswa dengan NIS yang sama akan diperbarui.</p>
-        @endif
     </form>
 
     <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

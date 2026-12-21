@@ -45,7 +45,6 @@
                     <p class="mt-5 text-base text-slate-700">Diberikan kepada</p>
                     <p class="mt-2 text-4xl font-bold tracking-wide text-slate-900 sm:text-5xl">{{ $rankCertificate->student_name }}</p>
                     <p class="mt-3 text-sm font-medium text-slate-700">NIS {{ $rankCertificate->student_number }} <span class="mx-2 text-amber-700">•</span> {{ $rankCertificate->class_name }}</p>
-                    <p class="mt-4 text-base leading-7 text-slate-800">Tempat, tanggal lahir: <strong>{{ $rankCertificate->birth_place }}, {{ $rankCertificate->birth_date->locale('id')->translatedFormat('d F Y') }}</strong></p>
                     <p class="mt-3 text-base text-slate-700">Atas prestasi meraih</p>
                     <p class="mt-1 text-3xl font-black text-indigo-950 sm:text-4xl">PERINGKAT KE-{{ $rankCertificate->rank }}</p>
                 </div>

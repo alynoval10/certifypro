@@ -32,20 +32,12 @@ class Index extends Component
 
             return;
         }
-        if (! $student->birth_place || ! $student->birth_date) {
-            $this->addError('studentId', 'Tempat atau tanggal lahir siswa belum diisi. Perbarui data melalui template impor peserta didik terlebih dahulu.');
-
-            return;
-        }
-
         $school = SchoolSetting::query()->first();
 
         $rankCertificate = DB::transaction(function () use ($validated, $school, $student): RankCertificate {
             $rankCertificate = RankCertificate::query()->create([
                 'student_name' => $student->name,
                 'student_number' => $student->student_number,
-                'birth_place' => $student->birth_place,
-                'birth_date' => $student->birth_date,
                 'class_name' => $student->class_name,
                 'rank' => $validated['rank'],
                 'principal_name' => $school?->principal_name,
