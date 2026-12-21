@@ -14,6 +14,9 @@ class SchoolSetting extends Model
         'email',
         'principal_name',
         'principal_nip',
+        'certificate_signature_text',
+        'program_head_name',
+        'program_head_nip',
         'logo_path',
     ];
 }

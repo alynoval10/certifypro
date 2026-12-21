@@ -26,6 +26,12 @@ class Edit extends Component
 
     public string $principalNip = '';
 
+    public string $certificateSignatureText = '';
+
+    public string $programHeadName = '';
+
+    public string $programHeadNip = '';
+
     public $logo = null;
 
     public function mount(): void
@@ -38,6 +44,9 @@ class Edit extends Component
         $this->email = $school->email ?? '';
         $this->principalName = $school->principal_name;
         $this->principalNip = $school->principal_nip ?? '';
+        $this->certificateSignatureText = $school->certificate_signature_text ?? '';
+        $this->programHeadName = $school->program_head_name ?? '';
+        $this->programHeadNip = $school->program_head_nip ?? '';
     }
 
     public function save(): void
@@ -50,6 +59,9 @@ class Edit extends Component
             'email' => ['nullable', 'email', 'max:255'],
             'principalName' => ['required', 'string', 'max:120'],
             'principalNip' => ['nullable', 'string', 'max:30'],
+            'certificateSignatureText' => ['nullable', 'string', 'max:150'],
+            'programHeadName' => ['nullable', 'string', 'max:120'],
+            'programHeadNip' => ['nullable', 'string', 'max:30'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
         ]);
         $school = SchoolSetting::query()->firstOrFail();
@@ -62,6 +74,9 @@ class Edit extends Component
             'email' => $validated['email'] ?: null,
             'principal_name' => $validated['principalName'],
             'principal_nip' => $validated['principalNip'] ?: null,
+            'certificate_signature_text' => $validated['certificateSignatureText'] ?: null,
+            'program_head_name' => $validated['programHeadName'] ?: null,
+            'program_head_nip' => $validated['programHeadNip'] ?: null,
             'logo_path' => $this->logo ? $this->logo->storePublicly('school-logos', 'public') : $previousLogo,
         ]);
         if ($this->logo && $previousLogo) {
