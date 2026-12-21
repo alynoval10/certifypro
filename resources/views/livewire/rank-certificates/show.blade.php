@@ -55,7 +55,7 @@
                         <p class="text-sm text-slate-700">{{ $rankCertificate->signature_text ?: $rankCertificate->issued_at->locale('id')->translatedFormat('d F Y') }}</p>
                         <p class="mt-1 text-sm text-slate-700">Kepala Sekolah</p>
                         <div class="h-16"></div>
-                        <p class="border-t border-slate-400 pt-2 text-sm font-bold text-slate-900">{{ $rankCertificate->principal_name ?: '________________________' }}</p>
+                        <p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $rankCertificate->principal_name ?: '________________________' }}</p>
                         @if ($rankCertificate->principal_nip)<p class="mt-1 text-xs text-slate-700">NIP. {{ $rankCertificate->principal_nip }}</p>@endif
                     </div>
                 </div>
