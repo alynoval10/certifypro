@@ -19,6 +19,8 @@ use App\Livewire\CertificateTemplates\Index as CertificateTemplatesIndex;
 use App\Livewire\Companies\Index as CompaniesIndex;
 use App\Livewire\Dashboard;
 use App\Livewire\Internships\Index as InternshipsIndex;
+use App\Livewire\RankCertificates\Index as RankCertificatesIndex;
+use App\Livewire\RankCertificates\Show as ShowRankCertificate;
 use App\Livewire\SchoolStructure\Index as SchoolStructureIndex;
 use App\Livewire\Settings\Edit as SettingsEdit;
 use App\Livewire\Students\Index as StudentsIndex;
@@ -71,6 +73,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/sidang-prakerin', [InternshipDefenseDocumentController::class, 'index'])->name('internship-defense.index');
     Route::get('/sidang-prakerin/cetak', [InternshipDefenseDocumentController::class, 'print'])->name('internship-defense.print');
     Route::get('/sertifikat', CertificatesIndex::class)->name('certificates.index');
+    Route::get('/sertifikat-peringkat', RankCertificatesIndex::class)->name('rank-certificates.index');
+    Route::get('/sertifikat-peringkat/{rankCertificate}', ShowRankCertificate::class)->name('rank-certificates.show');
     Route::get('/sertifikat/cetak-massal', PrintBatchCertificates::class)->name('certificates.print-batch');
     Route::get('/sertifikat/buat', CreateCertificate::class)->name('certificates.create');
     Route::get('/sertifikat/{certificate}', ShowCertificate::class)->name('certificates.show');

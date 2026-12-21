@@ -31,6 +31,10 @@
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.75v4h4M8.5 13h7M8.5 16.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                         <span class="flex-1">Sertifikat</span>
                     </a>
+                    <a wire:navigate href="{{ route('rank-certificates.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('rank-certificates.*')])>
+                        <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M7 3.75h10A1.75 1.75 0 0 1 18.75 5.5v13A1.75 1.75 0 0 1 17 20.25H7A1.75 1.75 0 0 1 5.25 18.5v-13A1.75 1.75 0 0 1 7 3.75Z" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 11.5h6M9 15h2m2.5-.5 1.25 1.25L18 12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span class="flex-1">Sertifikat peringkat kelas</span>
+                    </a>
                     <a wire:navigate href="{{ route('certificate-templates.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('certificate-templates.*')])>
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h4M8 16h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                         <span class="flex-1">Template sertifikat</span>
