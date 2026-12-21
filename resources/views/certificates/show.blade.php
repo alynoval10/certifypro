@@ -11,10 +11,10 @@
         @media print {
             html, body { background: #fff !important; }
             body { padding: 0 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-            .certificate-sheet { width: 100%; min-height: 0; max-width: none !important; }
+            .certificate-sheet { width: 283mm !important; height: 190mm; min-height: 0; max-width: none !important; }
             .certificate-frame { padding: 2.5mm; }
             .certificate-inner { min-height: 0; height: 190mm; }
-            .certificate-back { width: 100%; min-height: 0; height: 190mm; }
+            .certificate-back { width: 283mm !important; min-height: 0; height: 190mm; max-width: none !important; }
             @if (($printSide ?? 'both') === 'both')
                 .certificate-back { break-before: page; page-break-before: always; }
             @endif
@@ -45,7 +45,7 @@
                 </div>
                 <div class="relative z-10 mx-auto grid w-full max-w-3xl grid-cols-3 items-end gap-4 pb-4 text-center">
                     <div><p class="text-xs text-slate-700">{{ $template?->front_company_sign_label ?? 'Pimpinan DUDI' }}</p><div class="h-16"></div><p class="border-t border-slate-400 pt-2 text-sm font-bold text-slate-900">{{ $certificate->internship->company->leader_name ?: '________________________' }}</p></div>
-                    <div class="flex flex-col items-center"><img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $certificate->certificate_number }}" class="size-28 bg-white p-1"><p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p><p class="mt-1 text-xs text-slate-600">Terbit {{ $certificate->issued_at->format('d/m/Y') }}</p></div>
+                    <div class="flex flex-col items-center"><img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $certificate->certificate_number }}" class="size-20 bg-white p-1"><p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p><p class="mt-1 text-xs text-slate-600">Terbit {{ $certificate->issued_at->format('d/m/Y') }}</p></div>
                     <div>@if ($school?->certificate_signature_text)<p class="mb-2 text-xs text-slate-700">{{ $school->certificate_signature_text }}</p>@endif<p class="text-xs text-slate-700">{{ $template?->front_school_sign_label ?? 'Kepala Sekolah' }}</p><div class="h-16"></div><p class="border-t border-slate-400 pt-2 text-sm font-bold text-slate-900">{{ $school?->principal_name ?? '________________________' }}</p><p class="mt-1 text-xs text-slate-700">NIP. {{ $school?->principal_nip ?: '........................................' }}</p></div>
                 </div>
                 <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-left text-[10px] text-slate-600" style="border-color: color-mix(in srgb, var(--template-accent) 24%, transparent)"><span>Verifikasi digital: {{ route('certificates.verify', $certificate->verification_code) }}</span><span>Kode {{ mb_strtoupper(mb_substr($certificate->verification_code, 0, 8)) }}</span></div>
