@@ -14,6 +14,8 @@ class Student extends Model
     protected $fillable = [
         'student_number',
         'name',
+        'birth_place',
+        'birth_date',
         'status',
         'class_id',
         'major_id',
@@ -38,5 +40,12 @@ class Student extends Model
     public function majorRelation(): BelongsTo
     {
         return $this->belongsTo(Major::class, 'major_id');
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'birth_date' => 'date',
+        ];
     }
 }

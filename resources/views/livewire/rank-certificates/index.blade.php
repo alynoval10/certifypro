@@ -3,27 +3,44 @@
         <div>
             <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Dokumen penghargaan</p>
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Sertifikat peringkat kelas</h1>
-            <p class="mt-1 text-xs text-slate-500">Buat dan simpan sertifikat penghargaan siswa kelas X dan XI. Data Prakerin tidak diperlukan.</p>
+            <p class="mt-1 text-xs text-slate-500">Pilih siswa aktif kelas X atau XI dari data peserta didik. Data Prakerin tidak diperlukan.</p>
         </div>
     </div>
+    @include('partials.flash')
 
     <form wire:submit="save" class="form-card mt-6 space-y-5">
         <div>
             <h2 class="text-sm font-bold text-slate-900">Data siswa</h2>
-            <p class="mt-1 text-[11px] text-slate-500">Nama dan identitas yang dimasukkan akan tersimpan bersama sertifikat agar dapat dicetak kembali.</p>
+            <p class="mt-1 text-[11px] text-slate-500">Pilih siswa dari daftar. Identitasnya akan terisi otomatis dan disimpan bersama sertifikat.</p>
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
-            <label class="field-label">Nama lengkap<input class="field-input" wire:model="studentName" maxlength="255" autocomplete="name" required>@error('studentName')<span class="field-error">{{ $message }}</span>@enderror</label>
-            <label class="field-label">NIS<input class="field-input" wire:model="studentNumber" maxlength="30" required>@error('studentNumber')<span class="field-error">{{ $message }}</span>@enderror</label>
-            <label class="field-label">Tempat lahir<input class="field-input" wire:model="birthPlace" maxlength="100" required>@error('birthPlace')<span class="field-error">{{ $message }}</span>@enderror</label>
-            <label class="field-label">Tanggal lahir<input class="field-input" type="date" wire:model="birthDate" required>@error('birthDate')<span class="field-error">{{ $message }}</span>@enderror</label>
-            <label class="field-label">Kelas<input class="field-input" wire:model="className" maxlength="50" placeholder="Contoh: X TKJ 1" required>@error('className')<span class="field-error">{{ $message }}</span>@enderror</label>
+            <label class="field-label sm:col-span-2">Nama siswa
+                <select class="field-input" wire:model.live="studentId" required>
+                    <option value="">Pilih siswa kelas X atau XI</option>
+                    @foreach ($students as $student)
+                        <option value="{{ $student->id }}">{{ $student->name }} · NIS {{ $student->student_number }} · {{ $student->class_name }}</option>
+                    @endforeach
+                </select>
+                @error('studentId')<span class="field-error">{{ $message }}</span>@enderror
+                @if ($students->isEmpty())<p class="mt-1 text-[10px] font-normal text-amber-700">Belum ada siswa aktif kelas X atau XI. Tambahkan atau impor data di <a class="font-semibold underline" href="{{ route('students.index') }}">Peserta didik</a>.</p>@endif
+            </label>
+            @if ($selectedStudent)
+                <div class="sm:col-span-2 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:grid-cols-3">
+                    <p><span class="text-slate-500">NIS:</span> <strong>{{ $selectedStudent->student_number }}</strong></p>
+                    <p><span class="text-slate-500">Kelas:</span> <strong>{{ $selectedStudent->class_name }}</strong></p>
+                    <p><span class="text-slate-500">Tempat lahir:</span> <strong>{{ $selectedStudent->birth_place ?: 'Belum diisi' }}</strong></p>
+                    <p class="sm:col-span-3"><span class="text-slate-500">Tanggal lahir:</span> <strong>{{ $selectedStudent->birth_date?->locale('id')->translatedFormat('d F Y') ?? 'Belum diisi' }}</strong></p>
+                </div>
+            @endif
             <label class="field-label">Peringkat<input class="field-input" type="number" wire:model="rank" min="1" max="999" placeholder="Contoh: 1" required>@error('rank')<span class="field-error">{{ $message }}</span>@enderror</label>
         </div>
         <div class="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-[11px] text-slate-500">Tanda tangan kepala sekolah akan diambil dari Pengaturan sekolah saat sertifikat dibuat.</p>
-            <button type="submit" wire:loading.attr="disabled" class="primary-button"><span wire:loading.remove wire:target="save">Buat sertifikat</span><span wire:loading wire:target="save">Menyimpan…</span></button>
+            <p class="text-[11px] text-slate-500">Tanda tangan kepala sekolah diambil dari Pengaturan sekolah saat sertifikat dibuat.</p>
+            <button type="submit" wire:loading.attr="disabled" @disabled(! $selectedStudent || ! $selectedStudent->birth_place || ! $selectedStudent->birth_date) class="primary-button"><span wire:loading.remove wire:target="save">Buat sertifikat</span><span wire:loading wire:target="save">Menyimpan…</span></button>
         </div>
+        @if ($selectedStudent && (! $selectedStudent->birth_place || ! $selectedStudent->birth_date))
+            <p class="text-[11px] text-amber-700">Lengkapi tempat dan tanggal lahir di data peserta didik. Unduh template Excel terbaru, isi kolom tersebut, lalu impor ulang. Data siswa dengan NIS yang sama akan diperbarui.</p>
+        @endif
     </form>
 
     <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -45,7 +62,7 @@
                                 <td>{{ $rankCertificate->class_name }}</td>
                                 <td>Ke-{{ $rankCertificate->rank }}</td>
                                 <td>{{ $rankCertificate->issued_at->format('d/m/Y') }}</td>
-                                <td class="text-right"><a class="table-action" target="_blank" rel="noopener" href="{{ route('rank-certificates.show', $rankCertificate) }}">Lihat / cetak</a></td>
+                                <td><div class="flex justify-end gap-2"><a class="table-action" target="_blank" rel="noopener" href="{{ route('rank-certificates.show', $rankCertificate) }}">Lihat / cetak</a><button type="button" class="table-action text-rose-600" wire:click="delete({{ $rankCertificate->id }})" wire:confirm="Hapus sertifikat {{ $rankCertificate->certificate_number }}? Tindakan ini tidak dapat dibatalkan.">Hapus</button></div></td>
                             </tr>
                         @endforeach
                     </tbody>

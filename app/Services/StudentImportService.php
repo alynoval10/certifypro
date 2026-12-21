@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
 class StudentImportService
 {
@@ -28,6 +29,8 @@ class StudentImportService
         $aliases = [
             'student_number' => ['nisnisn', 'nis', 'nisn'],
             'name' => ['nama', 'namalengkap'],
+            'birth_place' => ['tempatlahir'],
+            'birth_date' => ['tanggallahir', 'tanggalultah', 'dateofbirth'],
             'status' => ['status', 'statussiswa'],
             'class_name' => ['kelas'],
             'major' => ['jurusan', 'programkeahlian'],
@@ -61,14 +64,16 @@ class StudentImportService
             foreach ($columns as $field => $column) {
                 $data[$field] = trim((string) ($row[$column] ?? ''));
             }
-            foreach (['gender', 'email', 'phone', 'address'] as $optionalField) {
+            foreach (['gender', 'email', 'phone', 'address', 'birth_place', 'birth_date'] as $optionalField) {
                 $data[$optionalField] ??= '';
             }
+            $data['birth_date'] = $this->normalizeBirthDate($data['birth_date']);
             if (collect($data)->every(fn ($value) => $value === '')) {
                 continue;
             }
 
-            $data['status'] ??= 'aktif';
+            $data['status'] ??= '';
+            $statusWasProvided = trim($data['status'] ?? '') !== '';
             $data['gender'] = match (mb_strtoupper($data['gender'] ?? '')) {
                 'L', 'LAKI-LAKI', 'LAKI LAKI', 'M' => 'L',
                 'P', 'PEREMPUAN', 'F' => 'P',
@@ -81,14 +86,31 @@ class StudentImportService
                 'lulus', 'lulus sekolah', 'graduated', 'alumni' => 'graduated',
                 default => $data['status'],
             };
+            $existingStudent = Student::query()->where('student_number', $data['student_number'] ?? '')->first();
+            if ($existingStudent) {
+                if (! $statusWasProvided) {
+                    $data['status'] = $existingStudent->status;
+                }
+                foreach (['gender', 'email', 'phone', 'address', 'birth_place', 'birth_date'] as $optionalField) {
+                    if ($data[$optionalField] === '' || $data[$optionalField] === null) {
+                        $data[$optionalField] = $existingStudent->{$optionalField};
+                    }
+                }
+            }
+            $emailRule = Rule::unique('students', 'email');
+            if ($existingStudent) {
+                $emailRule->ignore($existingStudent);
+            }
             $validator = Validator::make($data, [
-                'student_number' => ['required', 'string', 'max:30', 'unique:students,student_number'],
+                'student_number' => ['required', 'string', 'max:30'],
                 'name' => ['required', 'string', 'max:255'],
                 'status' => ['required', Rule::in(['active', 'graduated'])],
                 'class_name' => ['required', 'string', 'max:50'],
                 'major' => ['required', 'string', 'max:120'],
+                'birth_place' => ['nullable', 'string', 'max:100'],
+                'birth_date' => ['nullable', 'date'],
                 'gender' => ['nullable', Rule::in(['L', 'P'])],
-                'email' => ['nullable', 'email', 'max:255', 'unique:students,email'],
+                'email' => ['nullable', 'email', 'max:255', $emailRule],
                 'phone' => ['nullable', 'string', 'max:30'],
                 'address' => ['nullable', 'string', 'max:2000'],
             ]);
@@ -113,7 +135,8 @@ class StudentImportService
             }
             $class = SchoolClass::query()->firstOrCreate(['name' => $data['class_name']]);
             $major = Major::query()->firstOrCreate(['name' => $data['major']]);
-            Student::query()->create([
+            $student = $existingStudent ?? new Student;
+            $student->fill([
                 'student_number' => $data['student_number'],
                 'name' => $data['name'],
                 'status' => $data['status'],
@@ -121,11 +144,14 @@ class StudentImportService
                 'major_id' => $major->id,
                 'class_name' => $class->name,
                 'major' => $major->name,
+                'birth_place' => $data['birth_place'] !== '' ? $data['birth_place'] : null,
+                'birth_date' => $data['birth_date'] ?: null,
                 'gender' => $data['gender'],
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?: null,
                 'address' => $data['address'] ?: null,
             ]);
+            $student->save();
             $imported++;
         }
 
@@ -135,5 +161,25 @@ class StudentImportService
     private function normalizeHeader(string $header): string
     {
         return preg_replace('/[^a-z0-9]/', '', mb_strtolower($header)) ?? '';
+    }
+
+    private function normalizeBirthDate(string $value): ?string
+    {
+        if ($value === '') {
+            return null;
+        }
+
+        if (is_numeric($value) && (float) $value >= 10000 && (float) $value <= 100000) {
+            return ExcelDate::excelToDateTimeObject((float) $value)->format('Y-m-d');
+        }
+
+        foreach (['!Y-m-d', '!d/m/Y', '!d-m-Y', '!d.m.Y'] as $format) {
+            $date = \DateTimeImmutable::createFromFormat($format, $value);
+            if ($date !== false && $date->format(substr($format, 1)) === $value) {
+                return $date->format('Y-m-d');
+            }
+        }
+
+        return $value;
     }
 }

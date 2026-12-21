@@ -114,13 +114,15 @@ class StudentController extends Controller
         $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Peserta Didik');
-        $sheet->fromArray(['NIS / NISN', 'Nama', 'Status (Aktif/Lulus)', 'Kelas', 'Jurusan', 'Jenis Kelamin (L/P)', 'Email', 'Telepon', 'Alamat'], null, 'A1');
-        $sheet->getStyle('A1:I1')->getFont()->setBold(true)->getColor()->setARGB('FFFFFFFF');
-        $sheet->getStyle('A1:I1')->getFill()->setFillType('solid')->getStartColor()->setARGB('FF4F46E5');
+        $sheet->fromArray(['NIS / NISN', 'Nama', 'Status (Aktif/Lulus)', 'Kelas', 'Jurusan', 'Jenis Kelamin (L/P)', 'Email', 'Telepon', 'Alamat', 'Tempat Lahir', 'Tanggal Lahir'], null, 'A1');
+        $sheet->getStyle('A1:K1')->getFont()->setBold(true)->getColor()->setARGB('FFFFFFFF');
+        $sheet->getStyle('A1:K1')->getFill()->setFillType('solid')->getStartColor()->setARGB('FF4F46E5');
         $sheet->freezePane('A2');
-        $sheet->setAutoFilter('A1:I1');
+        $sheet->setAutoFilter('A1:K1');
         $sheet->getStyle('A:A')->getNumberFormat()->setFormatCode('@');
         $sheet->getStyle('H:H')->getNumberFormat()->setFormatCode('@');
+        $sheet->getStyle('J:J')->getNumberFormat()->setFormatCode('@');
+        $sheet->getStyle('K:K')->getNumberFormat()->setFormatCode('yyyy-mm-dd');
         $statusValidation = $sheet->getCell('C2')->getDataValidation();
         $statusValidation->setType(DataValidation::TYPE_LIST)
             ->setErrorStyle(DataValidation::STYLE_STOP)
@@ -137,7 +139,7 @@ class StudentController extends Controller
             $sheet->getCell('C'.$row)->setDataValidation(clone $statusValidation);
             $sheet->getCell('F'.$row)->setDataValidation(clone $genderValidation);
         }
-        foreach (range('A', 'I') as $column) {
+        foreach (range('A', 'K') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
         $instructions = $spreadsheet->createSheet();
@@ -146,9 +148,10 @@ class StudentController extends Controller
             ['Panduan impor peserta didik'],
             ['Isi data pada lembar Peserta Didik. Jangan ubah nama kolom pada baris pertama.'],
             ['Kolom wajib: NIS / NISN, Nama, Kelas, dan Jurusan.'],
-            ['Status opsional: Aktif atau Lulus. Kosong akan dianggap Aktif.'],
-            ['Kolom opsional: Jenis Kelamin (L/P), Email, Telepon, dan Alamat.'],
-            ['NIS/NISN tidak boleh duplikat. Baris yang tidak valid akan dilewati dan dilaporkan.'],
+            ['Status opsional: Aktif atau Lulus. Untuk siswa baru yang kosong, status dianggap Aktif; saat memperbarui siswa, status lama dipertahankan.'],
+            ['Kolom opsional: Jenis Kelamin (L/P), Email, Telepon, Alamat, Tempat Lahir, dan Tanggal Lahir (format YYYY-MM-DD).'],
+            ['Baris dengan NIS/NISN baru akan menambahkan siswa; NIS/NISN yang sudah terdaftar akan memperbarui data yang diisi. Kolom opsional kosong mempertahankan nilai lama.'],
+            ['Jangan gunakan NIS/NISN yang sama lebih dari sekali dalam satu file.'],
             ['Kelas dan jurusan baru pada file akan otomatis ditambahkan ke data master.'],
             ['File dibatasi maksimal 2.000 baris data dan harus disimpan sebagai .xlsx.'],
         ]);
