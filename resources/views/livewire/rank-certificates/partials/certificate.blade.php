@@ -31,15 +31,15 @@
                 <p class="rank-certificate-wish mt-3 max-w-2xl text-sm italic leading-6 text-slate-600">Semoga pencapaian ini menjadi awal dari langkah hebat berikutnya. Terus belajar, berkarya, dan raih cita-cita setinggi mungkin.</p>
             </div>
 
-            <div class="rank-certificate-signature relative z-10 mb-6 flex items-end justify-center gap-10 pb-2 text-center">
-                <div class="w-64">
+            <div class="rank-certificate-signature relative z-10 mb-6 flex w-full items-end justify-center pb-2 text-center">
+                <div class="w-72">
                     <p class="text-sm text-slate-700">{{ $rankCertificate->signature_text ?: $rankCertificate->issued_at->locale('id')->translatedFormat('d F Y') }}</p>
                     <p class="mt-1 text-sm text-slate-700">Kepala Sekolah</p>
                     <div class="rank-certificate-sign-space h-16"></div>
                     <p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $rankCertificate->principal_name ?: '________________________' }}</p>
                     @if ($rankCertificate->principal_nip)<p class="rank-certificate-principal-nip mt-1 text-xs text-slate-700">NIP. {{ $rankCertificate->principal_nip }}</p>@endif
                 </div>
-                <div class="flex flex-col items-center">
+                <div class="absolute bottom-0 right-0 flex flex-col items-center">
                     <img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $rankCertificate->certificate_number }}" class="shrink-0 bg-white p-1" style="width: 28mm; height: 28mm">
                     <p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p>
                 </div>
