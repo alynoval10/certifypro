@@ -58,7 +58,7 @@
                     <p class="mt-5 text-base text-slate-700">Dengan bangga diberikan kepada</p>
                     <p class="mt-2 font-serif text-4xl font-medium italic tracking-wide text-indigo-950 sm:text-5xl">{{ $rankCertificate->student_name }}</p>
                     <p class="mt-3 text-sm font-medium text-slate-700">NIS {{ $rankCertificate->student_number }} <span class="mx-2 text-amber-700">•</span> {{ $rankCertificate->class_name }}</p>
-                    <p class="mt-2 text-sm font-semibold text-slate-700">Tahun Pelajaran {{ $rankCertificate->academic_year ?: $activeAcademicYear?->name ?? '—' }} <span class="mx-2 text-amber-700">•</span> Semester Ganjil</p>
+                    <p class="mt-2 text-sm font-semibold text-slate-700">Tahun Pelajaran {{ $rankCertificate->academic_year ?: $school?->rank_certificate_academic_year ?: $activeAcademicYear?->name ?? '—' }} <span class="mx-2 text-amber-700">•</span> Semester {{ $rankCertificate->semester ?: $school?->rank_certificate_semester ?: 'Ganjil' }}</p>
                     <div class="rank-certificate-award mt-5 rounded-2xl border border-amber-700/25 bg-amber-50/70 px-8 py-4 shadow-sm">
                         <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-800">Prestasi akademik</p>
                         <p class="mt-1 text-base text-slate-700">Atas dedikasi dan semangat belajar yang membanggakan, meraih</p>
