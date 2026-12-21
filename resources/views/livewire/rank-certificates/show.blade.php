@@ -22,7 +22,7 @@
             .rank-certificate-award { padding: 2mm 6mm !important; }
             .rank-certificate-wish { margin-top: 2mm !important; font-size: 13px !important; line-height: 1.45 !important; }
             .rank-certificate-signature { margin-bottom: 4mm !important; padding-bottom: 0 !important; font-size: 12px !important; }
-            .rank-certificate-sign-space { height: 9mm !important; }
+            .rank-certificate-sign-space { height: 22mm !important; }
             .rank-certificate-signature > div > p { margin-top: 0.5mm !important; padding-top: 1mm !important; font-size: 12px !important; }
             .rank-certificate-principal-nip { font-size: 11px !important; }
             .rank-certificate-footer { margin-top: 2mm !important; padding-top: 1mm !important; font-size: 8px !important; }
