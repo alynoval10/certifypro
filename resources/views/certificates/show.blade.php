@@ -24,18 +24,22 @@
             .certificate-back { width: 283mm !important; min-height: 0; height: 190mm; max-width: none !important; }
             .certificate-back .certificate-inner { padding: 4mm 8mm !important; }
             .certificate-back-heading { padding-bottom: 2mm !important; }
-            .certificate-back-meta { margin-top: 2mm !important; padding: 2mm 3mm !important; font-size: 10px !important; }
+            .certificate-back-heading p { font-size: 12px !important; }
+            .certificate-back-meta { margin-top: 2mm !important; padding: 2mm 3mm !important; font-size: 12px !important; }
             .certificate-back-scores { margin-top: 3mm !important; }
+            .certificate-back-scores table { font-size: 12px !important; }
             .certificate-back-scores th { padding: 2mm 3mm !important; }
-            .certificate-back-scores td { padding: 1.5mm 3mm !important; }
-            .certificate-back-scores td span { margin-top: 0 !important; font-size: 8px !important; line-height: 1.25 !important; }
+            .certificate-back-scores td { padding: 2mm 3mm !important; }
+            .certificate-back-scores td span { margin-top: 0 !important; font-size: 10px !important; line-height: 1.25 !important; }
             .certificate-back-average { margin-top: 3mm !important; padding: 2mm 3mm !important; }
+            .certificate-back-average > div > p:first-child { font-size: 12px !important; }
+            .certificate-back-average > div > p:last-child { font-size: 13px !important; }
             .certificate-back-note { margin-top: 2mm !important; padding: 2mm 3mm !important; }
-            .certificate-back-signatures { margin-top: 10mm !important; padding-top: 3mm !important; font-size: 9px !important; }
-            .certificate-back-signatures > div > div { height: 10mm !important; }
-            .certificate-back-signatures > div > p { padding-top: 1mm !important; font-size: 10px !important; }
-            .certificate-back-signatures > div > p.mt-1 { margin-top: 0.5mm !important; padding-top: 0 !important; font-size: 8px !important; }
-            .certificate-back-footer { margin-top: auto !important; padding-top: 1mm !important; font-size: 8px !important; }
+            .certificate-back-signatures { margin-top: 8mm !important; padding-top: 3mm !important; font-size: 12px !important; }
+            .certificate-back-signatures > div > div { height: 18mm !important; }
+            .certificate-back-signatures > div > p { padding-top: 1mm !important; font-size: 12px !important; }
+            .certificate-back-signatures > div > p.mt-1 { margin-top: 0.5mm !important; padding-top: 0 !important; font-size: 10px !important; }
+            .certificate-back-footer { margin-top: auto !important; padding-top: 1mm !important; font-size: 9px !important; }
             @if (($printSide ?? 'both') === 'both')
                 .certificate-back { break-before: page; page-break-before: always; }
             @endif
