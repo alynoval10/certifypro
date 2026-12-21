@@ -7,7 +7,7 @@
         </div>
     </div>
 
-    <form wire:submit="create" class="form-card mt-6 space-y-5">
+    <form wire:submit="save" class="form-card mt-6 space-y-5">
         <div>
             <h2 class="text-sm font-bold text-slate-900">Data siswa</h2>
             <p class="mt-1 text-[11px] text-slate-500">Nama dan identitas yang dimasukkan akan tersimpan bersama sertifikat agar dapat dicetak kembali.</p>
@@ -22,7 +22,7 @@
         </div>
         <div class="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p class="text-[11px] text-slate-500">Tanda tangan kepala sekolah akan diambil dari Pengaturan sekolah saat sertifikat dibuat.</p>
-            <button type="submit" wire:loading.attr="disabled" class="primary-button"><span wire:loading.remove wire:target="create">Buat sertifikat</span><span wire:loading wire:target="create">Menyimpan…</span></button>
+            <button type="submit" wire:loading.attr="disabled" class="primary-button"><span wire:loading.remove wire:target="save">Buat sertifikat</span><span wire:loading wire:target="save">Menyimpan…</span></button>
         </div>
     </form>
 

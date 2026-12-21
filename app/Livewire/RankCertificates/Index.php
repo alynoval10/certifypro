@@ -25,7 +25,7 @@ class Index extends Component
 
     public string $rank = '';
 
-    public function create(): void
+    public function save(): void
     {
         $validated = $this->validate([
             'studentName' => ['required', 'string', 'max:255'],
