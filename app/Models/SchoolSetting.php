@@ -15,6 +15,7 @@ class SchoolSetting extends Model
         'principal_name',
         'principal_nip',
         'certificate_signature_text',
+        'rank_certificate_signature_text',
         'program_head_name',
         'program_head_nip',
         'logo_path',

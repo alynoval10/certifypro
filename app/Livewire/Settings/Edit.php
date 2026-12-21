@@ -28,6 +28,8 @@ class Edit extends Component
 
     public string $certificateSignatureText = '';
 
+    public string $rankCertificateSignatureText = '';
+
     public string $programHeadName = '';
 
     public string $programHeadNip = '';
@@ -45,6 +47,7 @@ class Edit extends Component
         $this->principalName = $school->principal_name;
         $this->principalNip = $school->principal_nip ?? '';
         $this->certificateSignatureText = $school->certificate_signature_text ?? '';
+        $this->rankCertificateSignatureText = $school->rank_certificate_signature_text ?? '';
         $this->programHeadName = $school->program_head_name ?? '';
         $this->programHeadNip = $school->program_head_nip ?? '';
     }
@@ -60,6 +63,7 @@ class Edit extends Component
             'principalName' => ['required', 'string', 'max:120'],
             'principalNip' => ['nullable', 'string', 'max:30'],
             'certificateSignatureText' => ['nullable', 'string', 'max:150'],
+            'rankCertificateSignatureText' => ['nullable', 'string', 'max:150'],
             'programHeadName' => ['nullable', 'string', 'max:120'],
             'programHeadNip' => ['nullable', 'string', 'max:30'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
@@ -75,6 +79,7 @@ class Edit extends Component
             'principal_name' => $validated['principalName'],
             'principal_nip' => $validated['principalNip'] ?: null,
             'certificate_signature_text' => $validated['certificateSignatureText'] ?: null,
+            'rank_certificate_signature_text' => $validated['rankCertificateSignatureText'] ?: null,
             'program_head_name' => $validated['programHeadName'] ?: null,
             'program_head_nip' => $validated['programHeadNip'] ?: null,
             'logo_path' => $this->logo ? $this->logo->storePublicly('school-logos', 'public') : $previousLogo,

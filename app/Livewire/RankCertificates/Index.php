@@ -50,7 +50,7 @@ class Index extends Component
                 'rank' => $validated['rank'],
                 'principal_name' => $school?->principal_name,
                 'principal_nip' => $school?->principal_nip,
-                'signature_text' => $school?->certificate_signature_text,
+                'signature_text' => $school?->rank_certificate_signature_text,
                 'issued_at' => now()->toDateString(),
             ]);
 
