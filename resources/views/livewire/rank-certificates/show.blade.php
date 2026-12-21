@@ -45,8 +45,9 @@
                     <p class="mt-5 text-base text-slate-700">Diberikan kepada</p>
                     <p class="mt-2 text-4xl font-bold tracking-wide text-slate-900 sm:text-5xl">{{ $rankCertificate->student_name }}</p>
                     <p class="mt-3 text-sm font-medium text-slate-700">NIS {{ $rankCertificate->student_number }} <span class="mx-2 text-amber-700">•</span> {{ $rankCertificate->class_name }}</p>
-                    <p class="mt-3 text-base text-slate-700">Atas prestasi meraih</p>
+                    <p class="mt-3 text-base text-slate-700">Atas prestasi akademiknya, meraih</p>
                     <p class="mt-1 text-3xl font-black text-indigo-950 sm:text-4xl">PERINGKAT KE-{{ $rankCertificate->rank }}</p>
+                    <p class="mt-2 text-xl font-semibold text-slate-700">di kelas {{ $rankCertificate->class_name }}</p>
                 </div>
 
                 <div class="relative z-10 flex justify-end pb-2 text-center">
