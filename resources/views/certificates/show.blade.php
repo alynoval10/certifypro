@@ -14,6 +14,13 @@
             .certificate-sheet { width: 283mm !important; height: 190mm; min-height: 0; max-width: none !important; }
             .certificate-frame { padding: 2.5mm; }
             .certificate-inner { min-height: 0; height: 190mm; }
+            .certificate-sheet .certificate-inner { padding: 4mm 8mm !important; }
+            .certificate-front-main { padding-top: 1mm !important; padding-bottom: 1mm !important; }
+            .certificate-front-main .mt-5 { margin-top: 2mm !important; }
+            .certificate-front-main .mt-3 { margin-top: 1.5mm !important; }
+            .certificate-front-main .mt-2 { margin-top: 1mm !important; }
+            .certificate-front-signatures { padding-bottom: 1mm !important; }
+            .certificate-front-signatures > div > div { height: 12mm !important; }
             .certificate-back { width: 283mm !important; min-height: 0; height: 190mm; max-width: none !important; }
             .certificate-back .certificate-inner { padding: 4mm 8mm !important; }
             .certificate-back-heading { padding-bottom: 2mm !important; }
@@ -47,7 +54,7 @@
                     @if ($school?->logo_path)<img src="{{ Storage::disk('public')->url($school->logo_path) }}" alt="Logo {{ $school->school_name }}" class="size-20 object-contain">@else<span class="flex size-16 items-center justify-center rounded-full border text-xl font-extrabold" style="border-color: var(--template-accent); color: var(--template-primary)">{{ mb_strtoupper(mb_substr($school?->school_name ?? 'CP', 0, 2)) }}</span>@endif
                     <div class="text-left"><p class="text-xs font-bold uppercase tracking-[0.2em]" style="color: var(--template-accent)">Dokumen resmi sekolah{{ $school?->npsn ? ' · NPSN '.$school->npsn : '' }}</p><h1 class="mt-1 text-xl font-extrabold uppercase tracking-[0.06em] sm:text-3xl" style="color: var(--template-primary)">{{ $school?->school_name ?? 'Nama Sekolah' }}</h1>@if ($school?->address)<p class="mt-1 max-w-2xl text-xs text-slate-600">{{ $school->address }}{{ $school->phone ? ' · '.$school->phone : '' }}</p>@endif</div>
                 </div>
-                <div class="relative z-10 flex flex-1 flex-col items-center justify-center py-5">
+                <div class="certificate-front-main relative z-10 flex flex-1 flex-col items-center justify-center py-5">
                     <p class="text-sm font-bold uppercase tracking-[0.3em]" style="color: var(--template-accent)">Sertifikat</p>
                     <h2 class="mt-2 text-3xl font-black uppercase tracking-[0.1em] sm:text-5xl" style="color: var(--template-primary)">{{ $template?->front_heading ?? 'Sertifikat Praktik Kerja Industri' }}</h2>
                     <div class="mt-4 flex items-center gap-3"><span class="h-px w-12" style="background: var(--template-accent)"></span><span class="size-2 rotate-45 border bg-[#fffefa]" style="border-color: var(--template-accent)"></span><span class="text-xs font-medium tracking-[0.12em] text-slate-600">{{ $certificate->certificate_number }}</span><span class="size-2 rotate-45 border bg-[#fffefa]" style="border-color: var(--template-accent)"></span><span class="h-px w-12" style="background: var(--template-accent)"></span></div>
@@ -57,9 +64,9 @@
                     <p class="mx-auto mt-5 max-w-4xl text-base leading-7 text-slate-800">{{ $certificate->description ?: 'Telah menyelesaikan kegiatan Praktik Kerja Industri dengan baik.' }} Kegiatan dilaksanakan di <strong class="text-indigo-950">{{ $certificate->internship->company->name }}</strong>, pada {{ $certificate->internship->start_date->format('d/m/Y') }} sampai {{ $certificate->internship->end_date->format('d/m/Y') }}.</p>
                     <p class="mt-3 text-sm font-medium text-slate-700">Tahun ajaran <strong class="text-slate-900">{{ $certificate->internship->academicYear?->name ?? $certificate->internship->academic_year }}</strong></p>
                 </div>
-                <div class="relative z-10 mx-auto grid w-full max-w-3xl grid-cols-3 items-end gap-4 pb-4 text-center">
+                <div class="certificate-front-signatures relative z-10 mx-auto grid w-full max-w-3xl grid-cols-3 items-end gap-4 pb-4 text-center">
                     <div><div class="flex h-10 flex-col justify-end"><p class="text-xs text-slate-700">{{ $template?->front_company_sign_label ?? 'Pimpinan DUDI' }}</p></div><div class="h-16"></div><p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $certificate->internship->company->leader_name ?: '________________________' }}</p><p class="invisible mt-1 text-xs">NIP.</p></div>
-                    <div class="flex flex-col items-center"><img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $certificate->certificate_number }}" class="size-24 bg-white p-1"><p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p><p class="mt-1 text-xs text-slate-600">Terbit {{ $certificate->issued_at->format('d/m/Y') }}</p></div>
+                    <div class="flex flex-col items-center"><img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $certificate->certificate_number }}" class="shrink-0 bg-white p-1" style="width: 18mm; height: 18mm"><p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p><p class="mt-1 text-xs text-slate-600">Terbit {{ $certificate->issued_at->format('d/m/Y') }}</p></div>
                     <div><div class="flex h-10 flex-col justify-end">@if ($school?->certificate_signature_text)<p class="text-xs text-slate-700">{{ $school->certificate_signature_text }}</p>@endif<p class="text-xs text-slate-700">{{ $template?->front_school_sign_label ?? 'Kepala Sekolah' }}</p></div><div class="h-16"></div><p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $school?->principal_name ?? '________________________' }}</p><p class="mt-1 text-xs text-slate-700">NIP. {{ $school?->principal_nip ?: '........................................' }}</p></div>
                 </div>
                 <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-left text-[10px] text-slate-600" style="border-color: color-mix(in srgb, var(--template-accent) 24%, transparent)"><span>Verifikasi digital: {{ route('certificates.verify', $certificate->verification_code) }}</span><span>Kode {{ mb_strtoupper(mb_substr($certificate->verification_code, 0, 8)) }}</span></div>
