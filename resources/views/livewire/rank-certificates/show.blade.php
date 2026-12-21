@@ -21,7 +21,7 @@
             .rank-certificate-main .mt-2 { margin-top: 1mm !important; }
             .rank-certificate-award { padding: 2mm 6mm !important; }
             .rank-certificate-wish { margin-top: 2mm !important; font-size: 10px !important; line-height: 1.3 !important; }
-            .rank-certificate-signature { padding-bottom: 0 !important; font-size: 10px !important; }
+            .rank-certificate-signature { margin-bottom: 4mm !important; padding-bottom: 0 !important; font-size: 10px !important; }
             .rank-certificate-sign-space { height: 9mm !important; }
             .rank-certificate-signature > div > p { margin-top: 0.5mm !important; padding-top: 1mm !important; font-size: 9px !important; }
             .rank-certificate-footer { margin-top: 2mm !important; padding-top: 1mm !important; font-size: 8px !important; }
@@ -66,7 +66,7 @@
                     <p class="rank-certificate-wish mt-3 max-w-2xl text-sm italic leading-6 text-slate-600">Semoga pencapaian ini menjadi awal dari langkah hebat berikutnya. Terus belajar, berkarya, dan raih cita-cita setinggi mungkin.</p>
                 </div>
 
-                <div class="rank-certificate-signature relative z-10 flex justify-end pb-2 text-center">
+                <div class="rank-certificate-signature relative z-10 mb-6 flex justify-end pb-2 text-center">
                     <div class="w-64">
                         <p class="text-sm text-slate-700">{{ $rankCertificate->signature_text ?: $rankCertificate->issued_at->locale('id')->translatedFormat('d F Y') }}</p>
                         <p class="mt-1 text-sm text-slate-700">Kepala Sekolah</p>
