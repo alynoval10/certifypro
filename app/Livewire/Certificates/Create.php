@@ -98,7 +98,7 @@ class Create extends Component
                 }
 
                 do {
-                    $number = sprintf('%s/%03d', $prefix, $sequence++);
+                    $number = sprintf('%03d. %s', $sequence++, $prefix);
                 } while (Certificate::query()->where('certificate_number', $number)->exists());
 
                 $score = (float) $internship->score;

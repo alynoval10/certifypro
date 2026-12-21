@@ -42,7 +42,7 @@
             </section>
 
             <section class="grid gap-4 md:grid-cols-2">
-                <label class="field-label">Awalan nomor sertifikat<input class="field-input" wire:model.live="numberPrefix" maxlength="50" placeholder="SMKN1Krangkeng/TKJ/PKL">@error('numberPrefix')<span class="field-error">{{ $message }}</span>@enderror<p class="mt-1 text-[10px] font-normal text-slate-500">Contoh: {{ trim($numberPrefix, '/') ?: 'SMKN1Krangkeng/TKJ/PKL' }}/001</p></label>
+                <label class="field-label">Awalan nomor sertifikat<input class="field-input" wire:model.live="numberPrefix" maxlength="50" placeholder="SMKN1Krangkeng/TKJ/PKL">@error('numberPrefix')<span class="field-error">{{ $message }}</span>@enderror<p class="mt-1 text-[10px] font-normal text-slate-500">Contoh: {{ str_pad((string) $numberStart, 3, '0', STR_PAD_LEFT) }}. {{ trim($numberPrefix, '/') ?: 'SMKN1Krangkeng/TKJ/PKL' }}</p></label>
                 <label class="field-label">Nomor urut awal<input class="field-input" type="number" wire:model.live="numberStart" min="1" max="999999">@error('numberStart')<span class="field-error">{{ $message }}</span>@enderror<p class="mt-1 text-[10px] font-normal text-slate-500">Nomor berikutnya akan bertambah otomatis untuk setiap siswa.</p></label>
             </section>
             <label class="field-label">Keterangan sertifikat<textarea class="field-input min-h-24" wire:model="description" maxlength="2000" placeholder="Telah menyelesaikan kegiatan Praktik Kerja Industri dengan baik."></textarea>@error('description')<span class="field-error">{{ $message }}</span>@enderror</label>
