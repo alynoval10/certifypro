@@ -67,7 +67,7 @@
                     <p class="rank-certificate-wish mt-3 max-w-2xl text-sm italic leading-6 text-slate-600">Semoga pencapaian ini menjadi awal dari langkah hebat berikutnya. Terus belajar, berkarya, dan raih cita-cita setinggi mungkin.</p>
                 </div>
 
-                <div class="rank-certificate-signature relative z-10 mb-6 flex justify-end pb-2 text-center">
+                <div class="rank-certificate-signature relative z-10 mb-6 flex justify-center pb-2 text-center">
                     <div class="w-64">
                         <p class="text-sm text-slate-700">{{ $rankCertificate->signature_text ?: $rankCertificate->issued_at->locale('id')->translatedFormat('d F Y') }}</p>
                         <p class="mt-1 text-sm text-slate-700">Kepala Sekolah</p>
