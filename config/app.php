@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'certificate_verification_url' => env('CERTIFICATE_VERIFICATION_URL', 'https://sertifikat.smkn1krangkeng.my.id'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

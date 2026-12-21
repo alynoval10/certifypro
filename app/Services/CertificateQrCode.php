@@ -11,10 +11,17 @@ use Endroid\QrCode\Writer\SvgWriter;
 
 class CertificateQrCode
 {
+    public function url(Certificate $certificate): string
+    {
+        $path = route('certificates.verify', $certificate->verification_code, false);
+
+        return rtrim((string) config('app.certificate_verification_url'), '/').'/'.ltrim($path, '/');
+    }
+
     public function dataUri(Certificate $certificate): string
     {
         $code = new EndroidQrCode(
-            data: route('certificates.verify', $certificate->verification_code),
+            data: $this->url($certificate),
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::High,
             size: 240,

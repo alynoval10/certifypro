@@ -38,6 +38,7 @@
         @php
             $template = $certificate->template ?? $activeTemplate;
             $qrCode = $qrCodes[$certificate->id];
+            $verificationUrl = $verificationUrls[$certificate->id];
             $batchMode = true;
         @endphp
         <div class="batch-entry">

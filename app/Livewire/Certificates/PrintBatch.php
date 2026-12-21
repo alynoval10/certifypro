@@ -53,10 +53,14 @@ class PrintBatch extends Component
         $qrCodes = $certificates->mapWithKeys(fn (Certificate $certificate): array => [
             $certificate->id => app(CertificateQrCode::class)->dataUri($certificate),
         ]);
+        $verificationUrls = $certificates->mapWithKeys(fn (Certificate $certificate): array => [
+            $certificate->id => app(CertificateQrCode::class)->url($certificate),
+        ]);
 
         return view('livewire.certificates.print-batch', [
             'certificates' => $certificates,
             'qrCodes' => $qrCodes,
+            'verificationUrls' => $verificationUrls,
             'school' => SchoolSetting::query()->first(),
             'activeTemplate' => CertificateTemplate::query()->where('is_active', true)->first(),
             'printSide' => $this->printSide,

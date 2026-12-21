@@ -64,6 +64,7 @@ class Show extends Component
             'school' => SchoolSetting::query()->first(),
             'template' => $certificate->template ?? CertificateTemplate::query()->where('is_active', true)->first(),
             'qrCode' => app(CertificateQrCode::class)->dataUri($certificate),
+            'verificationUrl' => app(CertificateQrCode::class)->url($certificate),
             'printSide' => $this->printSide,
         ])->layout('layouts.certificate', ['title' => $certificate->certificate_number]);
     }
