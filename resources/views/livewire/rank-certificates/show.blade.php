@@ -42,12 +42,16 @@
                     <p class="text-sm font-bold uppercase tracking-[0.3em] text-amber-700">Sertifikat Penghargaan</p>
                     <h2 class="mt-2 text-4xl font-black uppercase tracking-[0.1em] text-indigo-950 sm:text-5xl">Peringkat Kelas</h2>
                     <div class="mt-4 flex items-center gap-3"><span class="h-px w-12 bg-amber-600"></span><span class="size-2 rotate-45 border border-amber-600"></span><span class="text-xs font-medium tracking-[0.12em] text-slate-600">{{ $rankCertificate->certificate_number }}</span><span class="size-2 rotate-45 border border-amber-600"></span><span class="h-px w-12 bg-amber-600"></span></div>
-                    <p class="mt-5 text-base text-slate-700">Diberikan kepada</p>
-                    <p class="mt-2 text-4xl font-bold tracking-wide text-slate-900 sm:text-5xl">{{ $rankCertificate->student_name }}</p>
+                    <p class="mt-5 text-base text-slate-700">Dengan bangga diberikan kepada</p>
+                    <p class="mt-2 font-serif text-4xl font-medium italic tracking-wide text-indigo-950 sm:text-5xl">{{ $rankCertificate->student_name }}</p>
                     <p class="mt-3 text-sm font-medium text-slate-700">NIS {{ $rankCertificate->student_number }} <span class="mx-2 text-amber-700">•</span> {{ $rankCertificate->class_name }}</p>
-                    <p class="mt-3 text-base text-slate-700">Atas prestasi akademiknya, meraih</p>
-                    <p class="mt-1 text-3xl font-black text-indigo-950 sm:text-4xl">PERINGKAT KE-{{ $rankCertificate->rank }}</p>
-                    <p class="mt-2 text-xl font-semibold text-slate-700">di kelas {{ $rankCertificate->class_name }}</p>
+                    <div class="mt-5 rounded-2xl border border-amber-700/25 bg-amber-50/70 px-8 py-4 shadow-sm">
+                        <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-800">Prestasi akademik</p>
+                        <p class="mt-1 text-base text-slate-700">Atas dedikasi dan semangat belajar yang membanggakan, meraih</p>
+                        <p class="mt-1 text-3xl font-black tracking-wide text-indigo-950 sm:text-4xl">PERINGKAT KE-{{ $rankCertificate->rank }}</p>
+                        <p class="mt-1 text-lg font-semibold text-slate-700">di kelas {{ $rankCertificate->class_name }}</p>
+                    </div>
+                    <p class="mt-3 max-w-2xl text-sm italic leading-6 text-slate-600">Semoga pencapaian ini menjadi awal dari langkah hebat berikutnya. Terus belajar, berkarya, dan raih cita-cita setinggi mungkin.</p>
                 </div>
 
                 <div class="relative z-10 flex justify-end pb-2 text-center">
