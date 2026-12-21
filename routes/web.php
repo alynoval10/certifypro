@@ -14,6 +14,7 @@ use App\Livewire\Backups\Index as BackupsIndex;
 use App\Livewire\Certificates\Create as CreateCertificate;
 use App\Livewire\Certificates\Index as CertificatesIndex;
 use App\Livewire\Certificates\PrintBatch as PrintBatchCertificates;
+use App\Livewire\Certificates\PublicLookup as PublicCertificateLookup;
 use App\Livewire\Certificates\Show as ShowCertificate;
 use App\Livewire\CertificateTemplates\Index as CertificateTemplatesIndex;
 use App\Livewire\Companies\Index as CompaniesIndex;
@@ -39,6 +40,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/tentang-aplikasi', About::class)->name('about');
+Route::get('/verifikasi', PublicCertificateLookup::class)->name('certificates.lookup');
 Route::get('/verifikasi/{verificationCode}', [CertificateController::class, 'verify'])
     ->whereUuid('verificationCode')
     ->name('certificates.verify');

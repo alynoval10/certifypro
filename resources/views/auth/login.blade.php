@@ -45,7 +45,7 @@
                     <button type="submit" class="mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:bg-indigo-700">Masuk ke akun <span aria-hidden="true">→</span></button>
                 </form>
                 <div class="my-7 flex items-center gap-3"><span class="h-px flex-1 bg-slate-200"></span><span class="text-[9px] text-slate-400">RUANG KERJA SEKOLAH</span><span class="h-px flex-1 bg-slate-200"></span></div>
-                <p class="text-center text-[10px] leading-5 text-slate-400">@if ($canSetup) Belum ada akun admin? <a href="{{ route('setup') }}" class="font-semibold text-indigo-600 hover:text-indigo-800">Siapkan aplikasi</a><br>@endif Butuh bantuan masuk? Hubungi administrator sekolah.<br><a href="{{ route('about') }}" class="mt-1 inline-flex font-semibold text-indigo-600 hover:text-indigo-800">Tentang CertifyPro</a></p>
+                <p class="text-center text-[10px] leading-5 text-slate-400">@if ($canSetup) Belum ada akun admin? <a href="{{ route('setup') }}" class="font-semibold text-indigo-600 hover:text-indigo-800">Siapkan aplikasi</a><br>@endif Butuh bantuan masuk? Hubungi administrator sekolah.<br><a href="{{ route('about') }}" class="mt-1 inline-flex font-semibold text-indigo-600 hover:text-indigo-800">Tentang CertifyPro</a><span class="mx-1">·</span><a href="{{ route('certificates.lookup') }}" class="mt-1 inline-flex font-semibold text-indigo-600 hover:text-indigo-800">Verifikasi sertifikat</a></p>
                 <p class="mt-10 text-center text-[9px] text-slate-400">© {{ date('Y') }} CertifyPro · Sistem Manajemen Prakerin</p>
             </div>
         </section>
