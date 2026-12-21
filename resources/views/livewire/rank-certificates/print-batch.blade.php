@@ -5,6 +5,10 @@
         <button type="button" onclick="window.print()" class="primary-button">Cetak {{ $rankCertificates->count() }} sertifikat · Simpan sebagai PDF</button>
     </div>
     @foreach ($rankCertificates as $rankCertificate)
+        @php
+            $verificationUrl = $verificationUrls[$rankCertificate->id];
+            $qrCode = $qrCodes[$rankCertificate->id];
+        @endphp
         <div class="rank-certificate-batch-item">
             @include('livewire.rank-certificates.partials.certificate')
         </div>

@@ -5,6 +5,7 @@ namespace App\Livewire\RankCertificates;
 use App\Models\AcademicYear;
 use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
+use App\Services\CertificateQrCode;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -34,9 +35,16 @@ class PrintBatch extends Component
             ->values();
 
         abort_if($certificates->count() !== count($this->rankCertificateIds), 404);
+        $qrCodeService = app(CertificateQrCode::class);
+        $verificationUrls = $certificates->mapWithKeys(fn (RankCertificate $certificate): array => [
+            $certificate->id => $qrCodeService->urlForRoute('rank-certificates.verify', $certificate->verification_code),
+        ]);
+        $qrCodes = $verificationUrls->map(fn (string $verificationUrl): string => $qrCodeService->dataUriForUrl($verificationUrl));
 
         return view('livewire.rank-certificates.print-batch', [
             'rankCertificates' => $certificates,
+            'verificationUrls' => $verificationUrls,
+            'qrCodes' => $qrCodes,
             'school' => SchoolSetting::query()->first(),
             'activeAcademicYear' => AcademicYear::active(),
         ])->layout('layouts.certificate', ['title' => 'Cetak sertifikat peringkat kelas']);

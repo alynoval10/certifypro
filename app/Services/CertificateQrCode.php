@@ -13,15 +13,25 @@ class CertificateQrCode
 {
     public function url(Certificate $certificate): string
     {
-        $path = route('certificates.verify', $certificate->verification_code, false);
+        return $this->urlForRoute('certificates.verify', $certificate->verification_code);
+    }
+
+    public function urlForRoute(string $routeName, string $verificationCode): string
+    {
+        $path = route($routeName, $verificationCode, false);
 
         return rtrim((string) config('app.certificate_verification_url'), '/').'/'.ltrim($path, '/');
     }
 
     public function dataUri(Certificate $certificate): string
     {
+        return $this->dataUriForUrl($this->url($certificate));
+    }
+
+    public function dataUriForUrl(string $verificationUrl): string
+    {
         $code = new EndroidQrCode(
-            data: $this->url($certificate),
+            data: $verificationUrl,
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::High,
             size: 240,

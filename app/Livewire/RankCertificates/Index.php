@@ -9,6 +9,7 @@ use App\Models\Student;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -47,6 +48,7 @@ class Index extends Component
                 'class_name' => $student->class_name,
                 'academic_year' => $school?->rank_certificate_academic_year ?: $academicYear?->name,
                 'semester' => $school?->rank_certificate_semester ?: 'Ganjil',
+                'verification_code' => (string) Str::uuid(),
                 'rank' => $validated['rank'],
                 'principal_name' => $school?->principal_name,
                 'principal_nip' => $school?->principal_nip,

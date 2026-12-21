@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\FirstAdminController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\InternshipDefenseDocumentController;
+use App\Http\Controllers\RankCertificateController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
@@ -44,6 +45,9 @@ Route::get('/verifikasi', PublicCertificateLookup::class)->name('certificates.lo
 Route::get('/verifikasi/{verificationCode}', [CertificateController::class, 'verify'])
     ->whereUuid('verificationCode')
     ->name('certificates.verify');
+Route::get('/verifikasi-peringkat/{verificationCode}', [RankCertificateController::class, 'verify'])
+    ->whereUuid('verificationCode')
+    ->name('rank-certificates.verify');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/setup', [FirstAdminController::class, 'create'])->middleware('throttle:3,1')->name('setup');
