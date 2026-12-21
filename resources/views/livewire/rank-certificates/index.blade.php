@@ -39,19 +39,26 @@
     </form>
 
     <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <div><h2 class="text-sm font-bold text-slate-900">Sertifikat tersimpan</h2><p class="mt-1 text-[11px] text-slate-500">Sertifikat yang sudah dibuat tetap tersedia untuk dicetak ulang.</p></div>
-            <span class="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700">{{ $rankCertificates->total() }} sertifikat</span>
+        <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div><h2 class="text-sm font-bold text-slate-900">Sertifikat tersimpan</h2><p class="mt-1 text-[11px] text-slate-500">Sertifikat yang sudah dibuat tetap tersedia untuk dicetak ulang.</p><span class="mt-2 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700">{{ $rankCertificates->total() }} sertifikat</span></div>
+            @if ($rankCertificates->isNotEmpty())
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" wire:click="selectAll" class="secondary-button">Pilih semua sertifikat</button>
+                    <button type="button" wire:click="clearSelection" class="secondary-button">Kosongkan</button>
+                    <button type="button" wire:click="printSelected" @disabled($selectedRankCertificateIds === []) class="primary-button">Cetak pilihan ({{ count($selectedRankCertificateIds) }})</button>
+                </div>
+            @endif
         </div>
         @if ($rankCertificates->isEmpty())
             <div class="px-5 py-10 text-center text-sm text-slate-500">Belum ada sertifikat peringkat kelas.</div>
         @else
             <div class="overflow-x-auto">
-                <table class="data-table w-full min-w-[680px]">
-                    <thead><tr><th>Nomor sertifikat</th><th>Siswa</th><th>Kelas</th><th>Peringkat</th><th>Tanggal dibuat</th><th></th></tr></thead>
+                <table class="data-table w-full min-w-[720px]">
+                    <thead><tr><th class="w-10"><span class="sr-only">Pilih</span></th><th>Nomor sertifikat</th><th>Siswa</th><th>Kelas</th><th>Peringkat</th><th>Tanggal dibuat</th><th></th></tr></thead>
                     <tbody>
                         @foreach ($rankCertificates as $rankCertificate)
                             <tr wire:key="rank-certificate-{{ $rankCertificate->id }}">
+                                <td><input type="checkbox" wire:model.live="selectedRankCertificateIds" value="{{ $rankCertificate->id }}" aria-label="Pilih sertifikat {{ $rankCertificate->certificate_number }}" class="size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"></td>
                                 <td class="font-medium text-indigo-700">{{ $rankCertificate->certificate_number }}</td>
                                 <td><div class="font-semibold text-slate-800">{{ $rankCertificate->student_name }}</div><div class="mt-1 text-[10px] text-slate-500">NIS {{ $rankCertificate->student_number }}</div></td>
                                 <td>{{ $rankCertificate->class_name }}</td>

@@ -20,6 +20,9 @@ class Index extends Component
 
     public string $rank = '';
 
+    /** @var list<string> */
+    public array $selectedRankCertificateIds = [];
+
     public function save(): void
     {
         $validated = $this->validate([
@@ -66,6 +69,32 @@ class Index extends Component
         RankCertificate::query()->findOrFail($rankCertificateId)->delete();
         $this->resetPage();
         session()->flash('success', 'Sertifikat peringkat kelas berhasil dihapus.');
+    }
+
+    public function selectAll(): void
+    {
+        $this->selectedRankCertificateIds = RankCertificate::query()
+            ->latest('id')
+            ->pluck('id')
+            ->map(fn (int|string $id): string => (string) $id)
+            ->all();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selectedRankCertificateIds = [];
+    }
+
+    public function printSelected(): void
+    {
+        $validated = $this->validate([
+            'selectedRankCertificateIds' => ['required', 'array', 'min:1'],
+            'selectedRankCertificateIds.*' => ['required', 'integer', 'distinct', 'exists:rank_certificates,id'],
+        ]);
+
+        $this->redirectRoute('rank-certificates.print-batch', [
+            'ids' => implode(',', $validated['selectedRankCertificateIds']),
+        ], navigate: false);
     }
 
     public function render(): View
