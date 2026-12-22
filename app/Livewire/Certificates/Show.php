@@ -6,6 +6,7 @@ use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\SchoolSetting;
 use App\Services\CertificateQrCode;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -21,6 +22,7 @@ class Show extends Component
 
     public function mount(Certificate $certificate): void
     {
+        abort_unless($certificate->internship?->academic_year_id === AcademicPeriod::yearId() && $certificate->internship?->semester === AcademicPeriod::semester(), 404);
         $this->certificate = $certificate;
     }
 
@@ -57,7 +59,8 @@ class Show extends Component
             'internship.academicYear',
             'internship.scores.component',
             'template',
-        ])->findOrFail($this->certificate->id);
+        ])->whereHas('internship', fn ($query) => $query->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester()))
+            ->findOrFail($this->certificate->id);
 
         return view('livewire.certificates.show', [
             'certificate' => $certificate,

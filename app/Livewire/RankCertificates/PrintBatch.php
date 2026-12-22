@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
 use App\Services\CertificateQrCode;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -30,6 +31,10 @@ class PrintBatch extends Component
     {
         $certificates = RankCertificate::query()
             ->whereIn('id', $this->rankCertificateIds)
+            ->where('academic_year', AcademicPeriod::yearName())
+            ->where('semester', AcademicPeriod::semester())
+            ->where('academic_year', AcademicPeriod::yearName())
+            ->where('semester', AcademicPeriod::semester())
             ->get()
             ->sortBy(fn (RankCertificate $certificate): int => array_search($certificate->id, $this->rankCertificateIds, true))
             ->values();

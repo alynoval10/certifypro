@@ -6,6 +6,7 @@ use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\SchoolSetting;
 use App\Services\CertificateQrCode;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -46,9 +47,11 @@ class PrintBatch extends Component
         $certificates = Certificate::query()->with([
             'template', 'internship.student.schoolClass', 'internship.student.majorRelation',
             'internship.company', 'internship.academicYear', 'internship.scores.component',
-        ])->whereIn('id', $this->certificateIds)->where('status', 'issued')->get()->sortBy(
-            fn (Certificate $certificate): int => array_search($certificate->id, $certificateOrder, true) ?: 0,
-        )->values();
+        ])->whereIn('id', $this->certificateIds)->where('status', 'issued')
+            ->whereHas('internship', fn ($query) => $query->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester()))
+            ->get()->sortBy(
+                fn (Certificate $certificate): int => array_search($certificate->id, $certificateOrder, true) ?: 0,
+            )->values();
         abort_if($certificates->count() !== count($this->certificateIds), 404);
         $qrCodes = $certificates->mapWithKeys(fn (Certificate $certificate): array => [
             $certificate->id => app(CertificateQrCode::class)->dataUri($certificate),

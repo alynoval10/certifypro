@@ -28,11 +28,7 @@
                 <p class="mt-1 text-[10px] text-slate-500">Lengkapi semua aspek agar rata-rata tampil dan dapat digunakan untuk sertifikat.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <select class="search-input" wire:model.live="academicYearId" aria-label="Tahun ajaran">
-                    @foreach ($academicYears as $year)
-                        <option value="{{ $year->id }}">{{ $year->name }}{{ $year->is_active ? ' · Aktif' : '' }}</option>
-                    @endforeach
-                </select>
+                <span class="search-input inline-flex items-center">{{ \App\Support\AcademicPeriod::yearName() }} · {{ \App\Support\AcademicPeriod::semester() }}</span>
                 <input class="search-input" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau NIS siswa...">
             </div>
         </div>

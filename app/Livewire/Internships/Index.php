@@ -9,6 +9,7 @@ use App\Models\InternshipScore;
 use App\Models\ScoreComponent;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -79,7 +80,7 @@ class Index extends Component
         $eligible = Student::query()
             ->whereKey($studentId)
             ->where('status', 'active')
-            ->whereDoesntHave('internships', fn (Builder $query) => $query->where('academic_year_id', $yearId))
+            ->whereDoesntHave('internships', fn (Builder $query) => $query->where('academic_year_id', $yearId)->where('semester', AcademicPeriod::semester()))
             ->exists();
         if ($yearId > 0 && $eligible && ! in_array($studentId, $this->selectedStudentIds, true)) {
             $this->selectedStudentIds[] = $studentId;
@@ -107,7 +108,8 @@ class Index extends Component
             'selectedStudentIds.*' => ['required', 'integer', 'distinct', 'exists:students,id'],
         ]);
         $company = Company::query()->findOrFail($validated['batch']['company_id']);
-        $academicYear = AcademicYear::query()->findOrFail($validated['batch']['academic_year_id']);
+        $period = AcademicPeriod::current();
+        $academicYear = AcademicYear::query()->findOrFail($period['year_id']);
         $teacher = Teacher::query()->find($validated['batch']['school_supervisor_id'] ?? null);
         if (Student::query()->whereIn('id', $validated['selectedStudentIds'])->where('status', 'active')->count() !== count($validated['selectedStudentIds'])) {
             $this->addError('selectedStudentIds', 'Siswa yang berstatus Lulus tidak dapat ditempatkan pada Prakerin baru.');
@@ -115,9 +117,9 @@ class Index extends Component
             return;
         }
         $createdCount = 0;
-        DB::transaction(function () use ($validated, $company, $academicYear, $teacher, &$createdCount): void {
+        DB::transaction(function () use ($validated, $company, $academicYear, $teacher, $period, &$createdCount): void {
             foreach ($validated['selectedStudentIds'] as $studentId) {
-                if (Internship::query()->where('student_id', $studentId)->where('academic_year_id', $academicYear->id)->exists()) {
+                if (Internship::query()->where('student_id', $studentId)->where('academic_year_id', $academicYear->id)->where('semester', $period['semester'])->exists()) {
                     continue;
                 }
                 Internship::query()->create([
@@ -125,6 +127,7 @@ class Index extends Component
                     'company_id' => $company->id,
                     'academic_year_id' => $academicYear->id,
                     'academic_year' => $academicYear->name,
+                    'semester' => $period['semester'],
                     'department' => $validated['batch']['department'] ?? $company->industry,
                     'mentor_name' => $company->mentor_name,
                     'school_supervisor' => $teacher?->name,
@@ -150,7 +153,7 @@ class Index extends Component
 
     public function edit(int $internshipId): void
     {
-        $internship = Internship::query()->findOrFail($internshipId);
+        $internship = Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($internshipId);
         if ($internship->certificate()->exists()) {
             session()->flash('error', 'Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
 
@@ -165,7 +168,7 @@ class Index extends Component
 
     public function save(): void
     {
-        $internship = $this->editingId ? Internship::query()->findOrFail($this->editingId) : new Internship;
+        $internship = $this->editingId ? Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($this->editingId) : new Internship;
         if ($internship->exists && $internship->certificate()->exists()) {
             session()->flash('error', 'Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
             $this->showForm = false;
@@ -188,7 +191,10 @@ class Index extends Component
             'form.end_date' => ['required', 'date', 'after_or_equal:form.start_date'],
             'form.final_note' => ['nullable', 'string', 'max:4000'],
         ])['form'];
-        $data['academic_year'] = AcademicYear::query()->findOrFail($data['academic_year_id'])->name;
+        $period = AcademicPeriod::current();
+        $data['academic_year_id'] = $period['year_id'];
+        $data['academic_year'] = $period['year_name'];
+        $data['semester'] = $period['semester'];
         $teacher = Teacher::query()->find($data['school_supervisor_id'] ?? null);
         $data['school_supervisor'] = $teacher?->name ?? ($internship->exists ? $internship->school_supervisor : null);
         $data['status'] = $data['end_date'] < today()->toDateString() ? 'completed' : 'ongoing';
@@ -202,7 +208,7 @@ class Index extends Component
 
     public function delete(int $internshipId): void
     {
-        $internship = Internship::query()->findOrFail($internshipId);
+        $internship = Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($internshipId);
         if ($internship->certificate()->exists()) {
             session()->flash('error', 'Prakerin yang memiliki sertifikat tidak dapat dihapus.');
 
@@ -230,6 +236,8 @@ class Index extends Component
         Internship::syncStatusesFromDate();
         $search = trim($this->search);
         $internships = Internship::query()->with(['student', 'company', 'certificate', 'academicYear', 'schoolSupervisor'])
+            ->where('academic_year_id', AcademicPeriod::yearId())
+            ->where('semester', AcademicPeriod::semester())
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $scope) use ($search): void {
                     $scope->whereHas('student', fn (Builder $students) => $students->where('name', 'like', "%{$search}%")->orWhere('student_number', 'like', "%{$search}%"))
@@ -256,8 +264,8 @@ class Index extends Component
             'companies' => Company::query()->orderBy('name')->get(),
             'academicYears' => AcademicYear::query()->orderByDesc('starts_on')->get(),
             'teachers' => Teacher::query()->orderBy('name')->get(),
-            'activeAcademicYear' => AcademicYear::active(),
-            'availableStudents' => Student::query()->where('status', 'active')->whereDoesntHave('internships', fn (Builder $query) => $query->where('academic_year_id', $this->batch['academic_year_id'] ?? AcademicYear::active()?->id))
+            'activeAcademicYear' => AcademicYear::query()->find(AcademicPeriod::yearId()),
+            'availableStudents' => Student::query()->where('status', 'active')->whereDoesntHave('internships', fn (Builder $query) => $query->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester()))
                 ->when(trim($this->availableStudentSearch) !== '', function (Builder $query): void {
                     $search = trim($this->availableStudentSearch);
                     $query->where(fn (Builder $students) => $students->where('name', 'like', "%{$search}%")->orWhere('student_number', 'like', "%{$search}%"));
@@ -269,13 +277,13 @@ class Index extends Component
     private function resetForm(): void
     {
         $this->form = [
-            'student_id' => '', 'company_id' => '', 'academic_year_id' => AcademicYear::active()?->id ?? '',
+            'student_id' => '', 'company_id' => '', 'academic_year_id' => AcademicPeriod::yearId() ?? '',
             'department' => '', 'mentor_name' => '', 'school_supervisor_id' => '', 'start_date' => '',
             'end_date' => '', 'final_note' => '',
         ];
         $this->batch = [
             'company_id' => '',
-            'academic_year_id' => AcademicYear::active()?->id ?? '',
+            'academic_year_id' => AcademicPeriod::yearId() ?? '',
             'department' => '',
             'mentor_name' => '',
             'school_supervisor_id' => '',

@@ -2,11 +2,12 @@
 
 namespace App\Livewire\RankCertificates;
 
-use App\Models\AcademicYear;
 use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
 use App\Models\Student;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -39,15 +40,15 @@ class Index extends Component
         }
         $school = SchoolSetting::query()->first();
 
-        $academicYear = AcademicYear::active();
+        $period = AcademicPeriod::current();
 
-        $rankCertificate = DB::transaction(function () use ($validated, $school, $student, $academicYear): RankCertificate {
+        $rankCertificate = DB::transaction(function () use ($validated, $school, $student, $period): RankCertificate {
             $rankCertificate = RankCertificate::query()->create([
                 'student_name' => $student->name,
                 'student_number' => $student->student_number,
                 'class_name' => $student->class_name,
-                'academic_year' => $school?->rank_certificate_academic_year ?: $academicYear?->name,
-                'semester' => $school?->rank_certificate_semester ?: 'Ganjil',
+                'academic_year' => $period['year_name'],
+                'semester' => $period['semester'],
                 'verification_code' => (string) Str::uuid(),
                 'rank' => $validated['rank'],
                 'principal_name' => $school?->principal_name,
@@ -68,14 +69,14 @@ class Index extends Component
 
     public function delete(int $rankCertificateId): void
     {
-        RankCertificate::query()->findOrFail($rankCertificateId)->delete();
+        $this->currentPeriodCertificates()->findOrFail($rankCertificateId)->delete();
         $this->resetPage();
         session()->flash('success', 'Sertifikat peringkat kelas berhasil dihapus.');
     }
 
     public function selectAll(): void
     {
-        $this->selectedRankCertificateIds = RankCertificate::query()
+        $this->selectedRankCertificateIds = $this->currentPeriodCertificates()
             ->latest('id')
             ->pluck('id')
             ->map(fn (int|string $id): string => (string) $id)
@@ -93,6 +94,7 @@ class Index extends Component
             'selectedRankCertificateIds' => ['required', 'array', 'min:1'],
             'selectedRankCertificateIds.*' => ['required', 'integer', 'distinct', 'exists:rank_certificates,id'],
         ]);
+        $this->currentPeriodCertificates()->whereKey($validated['selectedRankCertificateIds'])->firstOrFail();
 
         $this->redirectRoute('rank-certificates.print-batch', [
             'ids' => implode(',', $validated['selectedRankCertificateIds']),
@@ -104,7 +106,7 @@ class Index extends Component
         $students = $this->eligibleStudents();
 
         return view('livewire.rank-certificates.index', [
-            'rankCertificates' => RankCertificate::query()->latest('id')->paginate(15),
+            'rankCertificates' => $this->currentPeriodCertificates()->latest('id')->paginate(15),
             'students' => $students,
             'selectedStudent' => $students->firstWhere('id', (int) $this->studentId),
         ])->layout('layouts.app', ['title' => 'Sertifikat Peringkat Kelas', 'breadcrumb' => 'Sertifikat peringkat kelas']);
@@ -121,5 +123,12 @@ class Index extends Component
             ->get()
             ->filter(fn (Student $student): bool => preg_match('/^(?:X|XI)(?:\s|$)/i', trim($student->class_name)) === 1)
             ->values();
+    }
+
+    private function currentPeriodCertificates(): Builder
+    {
+        return RankCertificate::query()
+            ->where('academic_year', AcademicPeriod::yearName())
+            ->where('semester', AcademicPeriod::semester());
     }
 }

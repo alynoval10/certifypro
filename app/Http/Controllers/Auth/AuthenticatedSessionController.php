@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
+use App\Models\SchoolSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +19,12 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login', ['canSetup' => User::query()->doesntExist()]);
+        return view('auth.login', [
+            'canSetup' => User::query()->doesntExist(),
+            'academicYears' => AcademicYear::query()->orderByDesc('starts_on')->get(),
+            'activeAcademicYear' => AcademicYear::active(),
+            'defaultSemester' => SchoolSetting::query()->value('rank_certificate_semester') ?: 'Ganjil',
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -25,6 +32,8 @@ class AuthenticatedSessionController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
+            'semester' => ['required', 'in:Ganjil,Genap'],
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
@@ -34,6 +43,12 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+        $academicYear = AcademicYear::query()->findOrFail((int) $request->input('academic_year_id'));
+        $request->session()->put('academic_period', [
+            'year_id' => $academicYear->id,
+            'year_name' => $academicYear->name,
+            'semester' => $request->string('semester')->toString(),
+        ]);
 
         return redirect()->intended(route('dashboard'));
     }

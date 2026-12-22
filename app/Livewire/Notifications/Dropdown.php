@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Notifications;
 
-use App\Models\AcademicYear;
 use App\Models\Internship;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -11,8 +11,8 @@ class Dropdown extends Component
 {
     public function render(): View
     {
-        $yearId = AcademicYear::active()?->id;
-        $yearScope = fn ($query) => $query->when($yearId, fn ($internships) => $internships->where('academic_year_id', $yearId));
+        $yearId = AcademicPeriod::yearId();
+        $yearScope = fn ($query) => $query->where('academic_year_id', $yearId)->where('semester', AcademicPeriod::semester());
         $soonEndingCount = Internship::query()->where($yearScope)
             ->where('status', 'ongoing')
             ->whereDate('end_date', '>=', today())
@@ -36,7 +36,7 @@ class Dropdown extends Component
         return view('livewire.notifications.dropdown', [
             'notifications' => $notifications,
             'notificationCount' => $notifications->sum('count'),
-            'academicYear' => AcademicYear::active()?->name,
+            'academicYear' => AcademicPeriod::yearName(),
         ]);
     }
 }

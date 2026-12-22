@@ -21,6 +21,7 @@ class Internship extends Model
         'company_id',
         'academic_year',
         'academic_year_id',
+        'semester',
         'department',
         'mentor_name',
         'school_supervisor',

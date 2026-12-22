@@ -23,7 +23,7 @@ class AssessmentSpreadsheetService
     /**
      * @return array{imported: int, skipped: int, errors: list<string>}
      */
-    public function import(UploadedFile $file, int $academicYearId): array
+    public function import(UploadedFile $file, int $academicYearId, string $semester): array
     {
         $components = $this->rubricComponents();
 
@@ -58,6 +58,7 @@ class AssessmentSpreadsheetService
 
         $internships = Internship::query()
             ->where('academic_year_id', $academicYearId)
+            ->where('semester', $semester)
             ->with(['student:id,student_number', 'scores'])
             ->get()
             ->keyBy(fn (Internship $internship): string => (string) $internship->student->student_number);
@@ -133,7 +134,7 @@ class AssessmentSpreadsheetService
         return ['imported' => count($updates), 'skipped' => $skipped, 'errors' => $errors];
     }
 
-    public function export(int $academicYearId): StreamedResponse
+    public function export(int $academicYearId, string $semester): StreamedResponse
     {
         $academicYear = AcademicYear::query()->findOrFail($academicYearId);
         $components = $this->rubricComponents();
@@ -148,6 +149,7 @@ class AssessmentSpreadsheetService
 
         $internships = Internship::query()
             ->where('academic_year_id', $academicYearId)
+            ->where('semester', $semester)
             ->with(['student.schoolClass', 'company', 'scores'])
             ->orderBy('student_id')
             ->get();
@@ -177,7 +179,7 @@ class AssessmentSpreadsheetService
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
 
-        $filename = 'nilai-prakerin-'.Str::slug($academicYear->name).'.xlsx';
+        $filename = 'nilai-prakerin-'.Str::slug($academicYear->name.'-'.$semester).'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet): void {
             (new Xlsx($spreadsheet))->save('php://output');

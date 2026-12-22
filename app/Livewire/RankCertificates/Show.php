@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
 use App\Services\CertificateQrCode;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -15,6 +16,8 @@ class Show extends Component
 
     public function mount(RankCertificate $rankCertificate): void
     {
+        abort_unless($rankCertificate->academic_year === AcademicPeriod::yearName() && $rankCertificate->semester === AcademicPeriod::semester(), 404);
+        abort_unless($rankCertificate->academic_year === AcademicPeriod::yearName() && $rankCertificate->semester === AcademicPeriod::semester(), 404);
         $this->rankCertificate = $rankCertificate;
     }
 

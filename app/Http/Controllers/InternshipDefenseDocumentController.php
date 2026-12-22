@@ -6,6 +6,7 @@ use App\Models\AcademicYear;
 use App\Models\Internship;
 use App\Models\SchoolSetting;
 use App\Models\ScoreComponent;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +24,10 @@ class InternshipDefenseDocumentController extends Controller
 
     public function index(): View
     {
-        $activeAcademicYearId = AcademicYear::active()?->id;
+        $activeAcademicYearId = AcademicPeriod::yearId();
         $internships = Internship::query()
+            ->where('academic_year_id', AcademicPeriod::yearId())
+            ->where('semester', AcademicPeriod::semester())
             ->with(['student.schoolClass'])
             ->get();
         $classes = $internships
@@ -56,7 +59,8 @@ class InternshipDefenseDocumentController extends Controller
 
         $internships = Internship::query()
             ->with(['student.schoolClass', 'company', 'schoolSupervisor', 'scores.component'])
-            ->where('academic_year_id', $validated['academic_year_id'])
+            ->where('academic_year_id', AcademicPeriod::yearId())
+            ->where('semester', AcademicPeriod::semester())
             ->whereHas('student')
             ->get()
             ->when($validated['class_key'] ?? null, fn ($internships, string $classKey) => $internships->filter(fn (Internship $internship): bool => ($internship->student->class_id ? 'id:'.$internship->student->class_id : 'name:'.($internship->student->class_name ?? '')) === $classKey))
@@ -77,7 +81,7 @@ class InternshipDefenseDocumentController extends Controller
             ->get();
 
         return view('internship-defense.print', [
-            'academicYear' => AcademicYear::query()->findOrFail($validated['academic_year_id']),
+            'academicYear' => AcademicYear::query()->findOrFail(AcademicPeriod::yearId()),
             'classGroups' => $classGroups,
             'components' => $components,
             'documents' => collect($validated['documents'])->unique()->mapWithKeys(fn (string $key) => [$key => self::DOCUMENTS[$key]]),

@@ -7,6 +7,7 @@ use App\Models\Internship;
 use App\Models\InternshipScore;
 use App\Models\ScoreComponent;
 use App\Services\AssessmentSpreadsheetService;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -34,12 +35,13 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->academicYearId = AcademicYear::active()?->id;
+        $this->academicYearId = AcademicPeriod::yearId();
         $this->loadScores();
     }
 
     public function updatedAcademicYearId(): void
     {
+        $this->academicYearId = AcademicPeriod::yearId();
         $this->resetPage();
         $this->loadScores();
     }
@@ -55,7 +57,7 @@ class Index extends Component
             'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
             'spreadsheet' => ['required', 'file', 'mimes:xlsx', 'extensions:xlsx', 'max:10240'],
         ]);
-        $this->importSummary = app(AssessmentSpreadsheetService::class)->import($this->spreadsheet, $validated['academicYearId']);
+        $this->importSummary = app(AssessmentSpreadsheetService::class)->import($this->spreadsheet, AcademicPeriod::yearId(), AcademicPeriod::semester());
         $this->reset('spreadsheet');
         $this->loadScores();
     }
@@ -66,7 +68,7 @@ class Index extends Component
             'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
         ]);
 
-        return app(AssessmentSpreadsheetService::class)->export($validated['academicYearId']);
+        return app(AssessmentSpreadsheetService::class)->export(AcademicPeriod::yearId(), AcademicPeriod::semester());
     }
 
     public function saveScores(): void
@@ -99,7 +101,8 @@ class Index extends Component
         DB::transaction(function () use ($validated, $components): void {
             foreach ($validated['scores'] as $internshipId => $componentsScores) {
                 $internship = Internship::query()
-                    ->where('academic_year_id', $validated['academicYearId'])
+                    ->where('academic_year_id', AcademicPeriod::yearId())
+                    ->where('semester', AcademicPeriod::semester())
                     ->find($internshipId);
                 if (! $internship) {
                     continue;
@@ -136,7 +139,8 @@ class Index extends Component
             ->get();
         $internships = Internship::query()
             ->with(['student.schoolClass', 'company', 'scores'])
-            ->when($this->academicYearId, fn ($query) => $query->where('academic_year_id', $this->academicYearId))
+            ->where('academic_year_id', AcademicPeriod::yearId())
+            ->where('semester', AcademicPeriod::semester())
             ->when(trim($this->search) !== '', function ($query): void {
                 $search = trim($this->search);
                 $query->whereHas('student', fn ($students) => $students->where('name', 'like', "%{$search}%")->orWhere('student_number', 'like', "%{$search}%"));
@@ -162,6 +166,7 @@ class Index extends Component
 
         $this->scores = Internship::query()
             ->where('academic_year_id', $this->academicYearId)
+            ->where('semester', AcademicPeriod::semester())
             ->with('scores')
             ->get()
             ->mapWithKeys(fn (Internship $internship) => [

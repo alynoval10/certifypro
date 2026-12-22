@@ -29,12 +29,8 @@
 
         <div class="mt-6 grid gap-4 border-t border-slate-100 pt-5 dark:border-slate-800 sm:grid-cols-3">
             <label class="field-label">Tahun ajaran
-                <select class="field-input mt-1" name="academic_year_id" required>
-                    <option value="">Pilih tahun ajaran</option>
-                    @foreach ($academicYears as $year)
-                        <option value="{{ $year->id }}" @selected($year->id === $activeAcademicYearId)>{{ $year->name }}{{ $year->is_active ? ' · Aktif' : '' }}</option>
-                    @endforeach
-                </select>
+                <input type="hidden" name="academic_year_id" value="{{ $activeAcademicYearId }}">
+                <input class="field-input mt-1" value="{{ \App\Support\AcademicPeriod::yearName() }} · {{ \App\Support\AcademicPeriod::semester() }}" readonly>
             </label>
             <label class="field-label">Kelas
                 <select class="field-input mt-1" name="class_key">

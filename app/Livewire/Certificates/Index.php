@@ -3,6 +3,7 @@
 namespace App\Livewire\Certificates;
 
 use App\Models\Certificate;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
@@ -68,7 +69,7 @@ class Index extends Component
 
     public function delete(int $certificateId): void
     {
-        $certificate = Certificate::query()->findOrFail($certificateId);
+        $certificate = $this->filteredCertificates()->findOrFail($certificateId);
         $certificateNumber = $certificate->certificate_number;
         $certificate->delete();
 
@@ -90,7 +91,7 @@ class Index extends Component
             return;
         }
 
-        $deletedCount = Certificate::query()->whereKey($ids)->delete();
+        $deletedCount = $this->filteredCertificates()->whereKey($ids)->delete();
         $this->selectedIds = [];
         $this->resetPage();
         session()->flash('success', $deletedCount.' sertifikat berhasil dihapus.');
@@ -121,6 +122,7 @@ class Index extends Component
         $search = trim($this->search);
 
         return Certificate::query()
+            ->whereHas('internship', fn (Builder $internships) => $internships->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester()))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $scope) use ($search): void {
                     $scope->where('certificate_number', 'like', "%{$search}%")

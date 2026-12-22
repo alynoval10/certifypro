@@ -6,6 +6,7 @@ use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\Internship;
 use App\Models\ScoreComponent;
+use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -145,6 +146,8 @@ class Create extends Component
         }
 
         return Internship::query()
+            ->where('academic_year_id', AcademicPeriod::yearId())
+            ->where('semester', AcademicPeriod::semester())
             ->where('status', 'completed')
             ->whereNotNull('score')
             ->whereDoesntHave('certificate')
