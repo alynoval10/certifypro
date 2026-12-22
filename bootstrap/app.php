@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\UseCurrentApplicationHost;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,6 +13,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustHosts(at: [
+            '^certifypro\.alynoval\.my\.id$',
+            '^sertifikat\.smkn1krangkeng\.my\.id$',
+            '^localhost$',
+            '^127\.0\.0\.1$',
+            '^certifypro\.test$',
+        ], subdomains: false);
+        $middleware->web(prepend: [UseCurrentApplicationHost::class]);
         $middleware->trustProxies(
             at: ['127.0.0.1', '::1'],
             headers: Request::HEADER_X_FORWARDED_FOR |
