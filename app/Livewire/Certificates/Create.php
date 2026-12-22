@@ -99,8 +99,8 @@ class Create extends Component
                 }
 
                 do {
-                    $number = sprintf('%03d. %s', $sequence++, $prefix);
-                } while (Certificate::query()->where('certificate_number', $number)->exists());
+                    $number = sprintf('%03d.%s', $sequence++, $prefix);
+                } while (Certificate::query()->whereRaw("REPLACE(certificate_number, ' ', '') = ?", [$number])->exists());
 
                 $score = (float) $internship->score;
                 $predicate = $score >= 90 ? 'Sangat Baik' : ($score >= 80 ? 'Baik' : 'Cukup');
