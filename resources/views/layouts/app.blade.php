@@ -12,7 +12,7 @@
 <body class="min-h-screen bg-[#f5f7fb] text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
     <div class="min-h-screen lg:flex">
         <div class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-[2px] lg:hidden" data-sidebar-overlay></div>
-        <aside class="fixed inset-y-0 left-0 z-50 flex w-[264px] -translate-x-full flex-col overflow-y-auto overscroll-contain border-r border-slate-200/80 bg-white transition-transform duration-300 lg:static lg:z-auto lg:h-screen lg:shrink-0 lg:translate-x-0" data-sidebar>
+        <aside class="fixed inset-y-0 left-0 z-50 flex w-[264px] -translate-x-full flex-col overflow-hidden border-r border-slate-200/80 bg-white transition-transform duration-300 lg:static lg:z-auto lg:h-dvh lg:shrink-0 lg:translate-x-0" data-sidebar>
             <a wire:navigate href="{{ route('dashboard') }}" class="flex h-[84px] shrink-0 items-center gap-3 border-b border-slate-100 px-7" aria-label="CertifyPro, ke dashboard">
                 <span class="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
                     <svg viewBox="0 0 24 24" fill="none" class="size-5" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.75v4h4M8.5 13h7M8.5 16.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m15.25 18.5 1.35 1.35 2.9-3.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -20,6 +20,7 @@
                 <span><span class="block text-[17px] font-bold tracking-tight text-slate-900">Certify<span class="text-indigo-600">Pro</span></span><span class="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Prakerin Management</span></span>
             </a>
 
+            <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]">
             <div class="px-4 pt-7">
                 <p class="px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Menu utama</p>
                 <nav class="mt-3 grid gap-1.5" aria-label="Navigasi utama">
@@ -91,6 +92,7 @@
                     </a>
                 </nav>
             </div>
+            </div>
 
             <div class="mt-auto p-4">
                 <div class="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 p-4">
@@ -115,7 +117,7 @@
                     <span class="text-sm font-semibold text-slate-800 sm:hidden">{{ $breadcrumb ?? $__env->yieldContent('breadcrumb', 'Ringkasan') }}</span>
                 </div>
                 <div class="flex items-center gap-3 sm:gap-5">
-                    <span class="hidden rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-[10px] font-semibold text-indigo-700 sm:inline-flex">{{ \App\Support\AcademicPeriod::yearName() }} · {{ \App\Support\AcademicPeriod::semester() }}</span>
+                    <span class="inline-flex max-w-56 items-center rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2 text-[10px] font-semibold leading-4 text-indigo-700">Tahun pelajaran {{ \App\Support\AcademicPeriod::yearName() }} · Semester {{ \App\Support\AcademicPeriod::semester() }}</span>
                     <button type="button" data-theme-toggle aria-label="Aktifkan mode gelap" aria-pressed="false" class="flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700">
                         <svg data-theme-icon="moon" viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         <svg data-theme-icon="sun" viewBox="0 0 24 24" fill="none" class="hidden size-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
