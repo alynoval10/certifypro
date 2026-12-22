@@ -12,7 +12,7 @@
 <body class="min-h-screen bg-[#f5f7fb] text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
     <div class="min-h-screen lg:flex">
         <div class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-[2px] lg:hidden" data-sidebar-overlay></div>
-        <aside class="fixed inset-y-0 left-0 z-50 flex w-[264px] -translate-x-full flex-col overflow-y-auto overscroll-contain border-r border-slate-200/80 bg-white transition-transform duration-300 lg:static lg:z-auto lg:translate-x-0" data-sidebar>
+        <aside class="fixed inset-y-0 left-0 z-50 flex w-[264px] -translate-x-full flex-col overflow-y-auto overscroll-contain border-r border-slate-200/80 bg-white transition-transform duration-300 lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0" data-sidebar>
             <a wire:navigate href="{{ route('dashboard') }}" class="flex h-[84px] shrink-0 items-center gap-3 border-b border-slate-100 px-7" aria-label="CertifyPro, ke dashboard">
                 <span class="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/20">
                     <svg viewBox="0 0 24 24" fill="none" class="size-5" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.75v4h4M8.5 13h7M8.5 16.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m15.25 18.5 1.35 1.35 2.9-3.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
