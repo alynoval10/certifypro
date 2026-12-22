@@ -29,12 +29,16 @@ class AuthenticatedSessionController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
+        $validated = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
             'semester' => ['required', 'in:Ganjil,Genap'],
         ]);
+        $credentials = [
+            'email' => $validated['email'],
+            'password' => $validated['password'],
+        ];
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([
@@ -43,11 +47,11 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
-        $academicYear = AcademicYear::query()->findOrFail((int) $request->input('academic_year_id'));
+        $academicYear = AcademicYear::query()->findOrFail((int) $validated['academic_year_id']);
         $request->session()->put('academic_period', [
             'year_id' => $academicYear->id,
             'year_name' => $academicYear->name,
-            'semester' => $request->string('semester')->toString(),
+            'semester' => $validated['semester'],
         ]);
 
         return redirect()->intended(route('dashboard'));
