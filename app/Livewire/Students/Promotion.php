@@ -89,6 +89,13 @@ class Promotion extends Component
                 $this->toastWarning('Pilih kelas tujuan pada tingkat berikutnya. Buat kelas tujuan di Data Akademik jika belum tersedia.');
                 return;
             }
+            if ($destinationClass->students()->where('status', 'active')->exists()) {
+                $requiredStep = $this->grade($destinationClass->name) === 'XII'
+                    ? 'luluskan siswa kelas XII terlebih dahulu'
+                    : 'naikkan siswa kelas XI ke kelas XII terlebih dahulu';
+                $this->toastWarning('Kelas tujuan '.$destinationClass->name.' masih berisi siswa aktif. Silakan '.$requiredStep.'.');
+                return;
+            }
             $toClass = $destinationClass->name;
         } elseif ($decision === 'graduate') {
             if ($grade !== 'XII') {
@@ -138,7 +145,9 @@ class Promotion extends Component
             'classes' => SchoolClass::query()->orderBy('name')->get(),
             'students' => $this->students()->orderBy('name')->get(),
             'movements' => StudentMovement::query()->with(['student', 'sourceAcademicYear', 'destinationAcademicYear'])->latest('processed_at')->limit(30)->get(),
-            'class' => SchoolClass::query()->find((int) $this->classId),
+            'selectedClass' => SchoolClass::query()->find((int) $this->classId),
+            'targetClass' => SchoolClass::query()->find((int) $this->destinationClassId),
+            'targetActiveCount' => SchoolClass::query()->find((int) $this->destinationClassId)?->students()->where('status', 'active')->count() ?? 0,
         ])->layout('layouts.app', ['title' => 'Kenaikan kelas', 'breadcrumb' => 'Kenaikan kelas']);
     }
 
