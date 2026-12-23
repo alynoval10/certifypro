@@ -27,6 +27,7 @@ use App\Livewire\RankCertificates\Show as ShowRankCertificate;
 use App\Livewire\SchoolStructure\Index as SchoolStructureIndex;
 use App\Livewire\Settings\Edit as SettingsEdit;
 use App\Livewire\Students\Index as StudentsIndex;
+use App\Livewire\Students\Promotion as StudentPromotion;
 use App\Livewire\Teachers\Index as TeachersIndex;
 use App\Livewire\Users\Index as UsersIndex;
 use App\Models\User;
@@ -63,6 +64,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/siswa', StudentsIndex::class)->name('students.index');
     Route::get('/siswa/create', StudentsIndex::class)->name('students.create');
     Route::get('/siswa/{student}/edit', StudentsIndex::class)->name('students.edit');
+    Route::get('/kenaikan-kelas', StudentPromotion::class)->name('students.promotion');
     Route::get('/siswa-template.xlsx', [StudentController::class, 'downloadTemplate'])->name('students.template');
     Route::get('/mitra-template.xlsx', [CompanyController::class, 'template'])->name('companies.template');
     Route::get('/mitra-export.xlsx', [CompanyController::class, 'export'])->name('companies.export');

@@ -41,10 +41,11 @@
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h4M8 16h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                         <span class="flex-1">Template sertifikat</span>
                     </a>
-                    <a wire:navigate href="{{ route('students.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('students.*')])>
+                    <a wire:navigate href="{{ route('students.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('students.index', 'students.create', 'students.edit')])>
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><circle cx="9" cy="8" r="3.25" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19.5v-1.25A4.25 4.25 0 0 1 7.75 14h2.5a4.25 4.25 0 0 1 4.25 4.25v1.25M15.5 5.15a3.25 3.25 0 0 1 0 5.7M17 14.2a4.25 4.25 0 0 1 3.5 4.18v1.12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                         <span class="flex-1">Peserta didik</span>
                     </a>
+                    <a wire:navigate href="{{ route('students.promotion') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('students.promotion')])><svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M4 17.5 8.5 13l3 3L20 7.5M14 7.5h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kenaikan kelas</span></a>
                     <a wire:navigate href="{{ route('companies.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('companies.*')])>
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M3.5 20.25h17M5.5 20V7.5l6.5-3.75 6.5 3.75V20M9 20v-5.5h6V20M8.25 9h.01M12 9h.01M15.75 9h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         <span class="flex-1">Mitra industri</span>

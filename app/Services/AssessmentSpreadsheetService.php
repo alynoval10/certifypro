@@ -161,7 +161,7 @@ class AssessmentSpreadsheetService
             $row = [
                 $internship->student->student_number,
                 $internship->student->name,
-                $internship->student->schoolClass?->name ?? $internship->student->class_name,
+                $internship->student_class_at_placement ?: $internship->student->schoolClass?->name ?? $internship->student->class_name,
                 $internship->company->name,
             ];
 

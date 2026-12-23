@@ -117,19 +117,23 @@ class Index extends Component
             return;
         }
         $teacher = Teacher::query()->find($validated['batch']['school_supervisor_id'] ?? null);
+        $studentsById = Student::query()->whereIn('id', $validated['selectedStudentIds'])->get()->keyBy('id');
         if (Student::query()->whereIn('id', $validated['selectedStudentIds'])->where('status', 'active')->count() !== count($validated['selectedStudentIds'])) {
             $this->addError('selectedStudentIds', 'Siswa yang berstatus Lulus tidak dapat ditempatkan pada Prakerin baru.');
 
             return;
         }
         $createdCount = 0;
-        DB::transaction(function () use ($validated, $company, $academicYear, $teacher, $period, &$createdCount): void {
+        DB::transaction(function () use ($validated, $company, $academicYear, $teacher, $period, $studentsById, &$createdCount): void {
             foreach ($validated['selectedStudentIds'] as $studentId) {
                 if (Internship::query()->where('student_id', $studentId)->where('academic_year_id', $academicYear->id)->where('semester', $period['semester'])->exists()) {
                     continue;
                 }
+                $student = $studentsById->get((int) $studentId);
                 Internship::query()->create([
                     'student_id' => $studentId,
+                    'student_class_at_placement' => $student?->class_name,
+                    'student_major_at_placement' => $student?->major,
                     'company_id' => $company->id,
                     'academic_year_id' => $academicYear->id,
                     'academic_year' => $academicYear->name,
@@ -210,6 +214,9 @@ class Index extends Component
         $data['academic_year'] = $period['year_name'];
         $data['semester'] = $period['semester'];
         $teacher = Teacher::query()->find($data['school_supervisor_id'] ?? null);
+        $student = Student::query()->findOrFail($data['student_id']);
+        $data['student_class_at_placement'] = $student->class_name;
+        $data['student_major_at_placement'] = $student->major;
         $data['school_supervisor'] = $teacher?->name ?? ($internship->exists ? $internship->school_supervisor : null);
         $data['status'] = $data['end_date'] < today()->toDateString() ? 'completed' : 'ongoing';
         $internship->fill($data)->save();

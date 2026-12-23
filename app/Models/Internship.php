@@ -18,6 +18,8 @@ class Internship extends Model
 
     protected $fillable = [
         'student_id',
+        'student_class_at_placement',
+        'student_major_at_placement',
         'company_id',
         'academic_year',
         'academic_year_id',

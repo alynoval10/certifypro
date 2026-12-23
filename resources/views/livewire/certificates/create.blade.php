@@ -30,7 +30,7 @@
                                 @foreach ($internships as $internship)
                                     <tr wire:key="issue-internship-{{ $internship->id }}">
                                         <td><input type="checkbox" value="{{ $internship->id }}" wire:model.live="selectedInternshipIds" aria-label="Pilih {{ $internship->student->name }}"></td>
-                                        <td><div class="font-semibold text-slate-800">{{ $internship->student->name }}</div><div class="mt-1 text-[10px] text-slate-400">{{ $internship->student->student_number }} · {{ $internship->student->schoolClass?->name ?? $internship->student->class_name }}</div></td>
+                                        <td><div class="font-semibold text-slate-800">{{ $internship->student->name }}</div><div class="mt-1 text-[10px] text-slate-400">{{ $internship->student->student_number }} · {{ $internship->student_class_at_placement ?: $internship->student->schoolClass?->name ?? $internship->student->class_name }}</div></td>
                                         <td>{{ $internship->company->name }}</td><td>{{ $internship->academicYear?->name ?? $internship->academic_year }}</td>
                                         <td class="text-right"><strong>{{ number_format((float) $internship->score, 2, ',', '.') }}</strong><div class="mt-1 text-[10px] text-slate-400">Selesai {{ $internship->end_date->format('d/m/Y') }}</div></td>
                                     </tr>

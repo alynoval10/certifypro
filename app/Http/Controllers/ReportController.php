@@ -39,7 +39,7 @@ class ReportController extends Controller
             $scores = $internship->scores->map(fn ($score) => ($score->component?->name ?? 'Nilai').': '.($score->score ?? '—'))->implode('; ');
             $sheet->fromArray([[
                 $internship->academic_year, $internship->semester, $internship->student?->student_number,
-                $internship->student?->name, $internship->student?->class_name, $internship->student?->major,
+                $internship->student?->name, $internship->student_class_at_placement ?: $internship->student?->class_name, $internship->student_major_at_placement ?: $internship->student?->major,
                 $internship->company?->name, $internship->start_date?->format('d/m/Y'), $internship->end_date?->format('d/m/Y'),
                 $internship->status === 'completed' ? 'Selesai' : 'Aktif', $internship->score, $scores,
                 $internship->certificate?->status === 'issued' ? 'Terbit' : ($internship->certificate ? 'Dicabut' : 'Belum terbit'),
@@ -83,8 +83,8 @@ class ReportController extends Controller
             ->when($filters['academic_year_id'] ?? null, fn (Builder $q, $id) => $q->where('academic_year_id', $id))
             ->when($filters['semester'] ?? null, fn (Builder $q, $semester) => $q->where('semester', $semester))
             ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('status', $status))
-            ->when($filters['class_id'] ?? null, fn (Builder $q, $id) => $q->whereHas('student', fn (Builder $s) => $s->where('class_id', $id)))
-            ->when($filters['major_id'] ?? null, fn (Builder $q, $id) => $q->whereHas('student', fn (Builder $s) => $s->where('major_id', $id)));
+            ->when($filters['class_id'] ?? null, fn (Builder $q, $id) => $q->where('student_class_at_placement', SchoolClass::query()->findOrFail($id)->name))
+            ->when($filters['major_id'] ?? null, fn (Builder $q, $id) => $q->where('student_major_at_placement', Major::query()->findOrFail($id)->name));
     }
 
     private function totals(array $filters): array

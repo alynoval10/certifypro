@@ -72,7 +72,7 @@
                             <tr wire:key="assessment-{{ $internship->id }}">
                                 <td class="sticky left-0 z-10 bg-white">
                                     <div class="font-semibold text-slate-800">{{ $internship->student->name }}</div>
-                                    <div class="mt-1 text-[10px] text-slate-400">{{ $internship->student->student_number }} · {{ $internship->student->schoolClass?->name ?? $internship->student->class_name }}</div>
+                                    <div class="mt-1 text-[10px] text-slate-400">{{ $internship->student->student_number }} · {{ $internship->student_class_at_placement ?: $internship->student->schoolClass?->name ?? $internship->student->class_name }}</div>
                                     <div class="mt-1 text-[9px] text-slate-400">{{ $internship->company->name }}</div>
                                 </td>
                                 @foreach ($components as $component)
