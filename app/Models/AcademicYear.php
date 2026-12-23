@@ -14,7 +14,7 @@ class AcademicYear extends Model
 
     protected function casts(): array
     {
-        return ['starts_on' => 'date', 'ends_on' => 'date', 'is_active' => 'boolean'];
+        return ['starts_on' => 'date', 'ends_on' => 'date', 'is_active' => 'boolean', 'closed_at' => 'datetime'];
     }
 
     public function internships(): HasMany

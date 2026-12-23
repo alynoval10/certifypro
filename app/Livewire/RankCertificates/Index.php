@@ -43,6 +43,10 @@ class Index extends Component
             return;
         }
         $school = SchoolSetting::query()->first();
+        if (\App\Models\AcademicYear::query()->find(AcademicPeriod::yearId())?->closed_at) {
+            $this->toastWarning('Tahun ajaran arsip bersifat baca saja. Buka arsip sebelum menerbitkan sertifikat peringkat.');
+            return;
+        }
 
         $period = AcademicPeriod::current();
 
@@ -75,6 +79,10 @@ class Index extends Component
 
     public function delete(int $rankCertificateId): void
     {
+        if (\App\Models\AcademicYear::query()->find(AcademicPeriod::yearId())?->closed_at) {
+            $this->toastWarning('Sertifikat peringkat pada tahun ajaran arsip tidak dapat dihapus.');
+            return;
+        }
         $this->currentPeriodCertificates()->findOrFail($rankCertificateId)->delete();
         $this->resetPage();
         $this->toastSuccess('Sertifikat peringkat kelas berhasil dihapus.');

@@ -6,6 +6,7 @@ use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\InternshipDefenseDocumentController;
 use App\Http\Controllers\RankCertificateController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\UserController;
@@ -91,4 +92,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/pengguna/buat', [UserController::class, 'create'])->name('users.create');
     Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
     Route::get('/backup-data', BackupsIndex::class)->name('backups.index');
+    Route::get('/laporan-prakerin', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan-prakerin.xlsx', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('/laporan-prakerin/cetak', [ReportController::class, 'print'])->name('reports.print');
 });

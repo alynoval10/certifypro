@@ -181,11 +181,35 @@ class Index extends Component
     public function activateAcademicYear(int $id): void
     {
         $year = AcademicYear::query()->findOrFail($id);
+        if ($year->closed_at) {
+            $this->toastWarning('Buka kembali arsip tahun ajaran sebelum menjadikannya aktif.');
+
+            return;
+        }
         DB::transaction(function () use ($year): void {
             AcademicYear::query()->where('is_active', true)->update(['is_active' => false]);
             $year->update(['is_active' => true]);
         });
         $this->toastSuccess('Tahun ajaran '.$year->name.' sekarang aktif.');
+    }
+
+    public function closeAcademicYear(int $id): void
+    {
+        $year = AcademicYear::query()->findOrFail($id);
+        if ($year->closed_at) {
+            $this->toastInfo('Tahun ajaran '.$year->name.' sudah diarsipkan.');
+
+            return;
+        }
+        $year->update(['closed_at' => now()]);
+        $this->toastSuccess('Tahun ajaran '.$year->name.' ditutup dan diarsipkan. Riwayat tetap tersedia untuk laporan.');
+    }
+
+    public function reopenAcademicYear(int $id): void
+    {
+        $year = AcademicYear::query()->findOrFail($id);
+        $year->update(['closed_at' => null]);
+        $this->toastSuccess('Arsip tahun ajaran '.$year->name.' dibuka kembali.');
     }
 
     public function deleteAcademicYear(int $id): void

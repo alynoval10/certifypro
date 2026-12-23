@@ -53,6 +53,9 @@
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 5.5V4.25A1.75 1.75 0 0 1 9.75 2.5h4.5A1.75 1.75 0 0 1 16 4.25V5.5M3.5 11h17M9 10.5v1M15 10.5v1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                         <span class="flex-1">Data Prakerin</span>
                     </a>
+                    <a href="{{ route('reports.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('reports.*')])>
+                        <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M4 19.5V4.5M4 19.5h16M7.5 16v-4m4 4V7m4 9V9m4 7v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Laporan</span>
+                    </a>
                     <a wire:navigate href="{{ route('school-structure.index') }}" @class(['sidebar-link', 'sidebar-link-active' => request()->routeIs('school-structure.*')])>
                         <svg viewBox="0 0 24 24" fill="none" class="size-[18px]" aria-hidden="true"><path d="M4 20V5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V20M8 8h3M8 12h3M14 8h2M14 12h2M3 20h18M9 20v-4h6v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         <span class="flex-1">Data akademik</span>

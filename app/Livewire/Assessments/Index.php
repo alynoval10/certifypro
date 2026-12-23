@@ -56,6 +56,10 @@ class Index extends Component
 
     public function importSpreadsheet(): void
     {
+        if (AcademicYear::query()->find(AcademicPeriod::yearId())?->closed_at) {
+            $this->toastWarning('Tahun ajaran arsip bersifat baca saja. Buka arsip sebelum mengimpor nilai.');
+            return;
+        }
         $validated = $this->validateWithToast([
             'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
             'spreadsheet' => ['required', 'file', 'mimes:xlsx', 'extensions:xlsx', 'max:10240'],
@@ -82,6 +86,10 @@ class Index extends Component
 
     public function saveScores(): void
     {
+        if (AcademicYear::query()->find(AcademicPeriod::yearId())?->closed_at) {
+            $this->toastWarning('Tahun ajaran arsip bersifat baca saja. Buka arsip sebelum mengubah nilai.');
+            return;
+        }
         $validated = $this->validateWithToast([
             'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
             'scores' => ['array'],

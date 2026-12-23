@@ -112,6 +112,10 @@ class Index extends Component
         $company = Company::query()->findOrFail($validated['batch']['company_id']);
         $period = AcademicPeriod::current();
         $academicYear = AcademicYear::query()->findOrFail($period['year_id']);
+        if ($academicYear->closed_at) {
+            $this->toastWarning('Tahun ajaran ini sudah ditutup dan diarsipkan. Buka arsip sebelum menambah penempatan.');
+            return;
+        }
         $teacher = Teacher::query()->find($validated['batch']['school_supervisor_id'] ?? null);
         if (Student::query()->whereIn('id', $validated['selectedStudentIds'])->where('status', 'active')->count() !== count($validated['selectedStudentIds'])) {
             $this->addError('selectedStudentIds', 'Siswa yang berstatus Lulus tidak dapat ditempatkan pada Prakerin baru.');
@@ -156,6 +160,10 @@ class Index extends Component
     public function edit(int $internshipId): void
     {
         $internship = Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($internshipId);
+        if ($internship->academicYear?->closed_at) {
+            $this->toastWarning('Penempatan pada tahun ajaran arsip bersifat baca saja.');
+            return;
+        }
         if ($internship->certificate()->exists()) {
             $this->toastWarning('Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
 
@@ -171,6 +179,10 @@ class Index extends Component
     public function save(): void
     {
         $internship = $this->editingId ? Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($this->editingId) : new Internship;
+        if (AcademicYear::query()->find(AcademicPeriod::yearId())?->closed_at) {
+            $this->toastWarning('Tahun ajaran ini sudah ditutup dan diarsipkan. Buka arsip sebelum mengubah penempatan.');
+            return;
+        }
         if ($internship->exists && $internship->certificate()->exists()) {
             $this->toastWarning('Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
             $this->showForm = false;
@@ -210,6 +222,10 @@ class Index extends Component
     public function delete(int $internshipId): void
     {
         $internship = Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($internshipId);
+        if ($internship->academicYear?->closed_at) {
+            $this->toastWarning('Penempatan pada tahun ajaran arsip tidak dapat dihapus.');
+            return;
+        }
         if ($internship->certificate()->exists()) {
             $this->toastWarning('Prakerin yang memiliki sertifikat tidak dapat dihapus.');
 

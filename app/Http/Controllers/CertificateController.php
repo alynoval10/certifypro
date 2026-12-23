@@ -110,6 +110,8 @@ class CertificateController extends Controller
         $certificate = DB::transaction(function () use ($validated): Certificate {
             $internship = Internship::query()->lockForUpdate()->findOrFail($validated['internship_id']);
 
+            abort_if($internship->academicYear?->closed_at, 422, 'Tahun ajaran sudah ditutup dan diarsipkan. Buka arsip sebelum menerbitkan sertifikat.');
+
             abort_unless($internship->status === 'completed', 422, 'Prakerin harus berstatus selesai sebelum sertifikat diterbitkan.');
             abort_if($internship->certificate()->exists(), 422, 'Sertifikat untuk data Prakerin ini sudah diterbitkan.');
 

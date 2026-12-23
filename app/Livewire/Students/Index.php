@@ -40,6 +40,27 @@ class Index extends Component
     /** @var array{imported: int, skipped: int, errors: list<string>}|null */
     public ?array $importSummary = null;
 
+    /** @var array{total: int, duplicateCount: int, rows: list<array{line: int, number: string, name: string, issue: string|null}>}|null */
+    public ?array $importPreview = null;
+
+    public function updatedSpreadsheet(): void
+    {
+        $this->importPreview = null;
+    }
+
+    public function previewSpreadsheet(): void
+    {
+        $this->validateWithToast(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
+        try {
+            $this->importPreview = app(StudentImportService::class)->preview($this->spreadsheet);
+        } catch (ValidationException $exception) {
+            $this->toastError($exception->validator->errors()->first());
+            throw $exception;
+        }
+        $this->importSummary = null;
+        $this->toastInfo('Pratinjau selesai. Periksa baris bermasalah sebelum melanjutkan.');
+    }
+
     public function mount(?Student $student = null): void
     {
         $this->resetForm();
@@ -115,6 +136,11 @@ class Index extends Component
 
     public function importSpreadsheet(): void
     {
+        if (! $this->importPreview) {
+            $this->toastWarning('Periksa file Excel terlebih dahulu.');
+
+            return;
+        }
         $this->validateWithToast(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
         try {
             $this->importSummary = app(StudentImportService::class)->import($this->spreadsheet);
@@ -124,6 +150,7 @@ class Index extends Component
         }
         $this->toastSuccess($this->importSummary['imported'].' siswa berhasil diimpor'.($this->importSummary['skipped'] > 0 ? ', '.$this->importSummary['skipped'].' baris dilewati.' : '.'));
         $this->reset('spreadsheet');
+        $this->reset('importPreview');
         $this->resetPage();
     }
 

@@ -49,6 +49,11 @@ class Dashboard extends Component
         $certificates->whereHas('internship', fn ($query) => $query->where('semester', $this->semester));
         $internshipCount = (clone $internships)->count();
         $issuedCount = (clone $certificates)->where('status', 'issued')->count();
+        $unplacedStudents = Student::query()->where('status', 'active')
+            ->whereDoesntHave('internships', fn ($query) => $query->where('academic_year_id', $yearId)->where('semester', $this->semester))
+            ->orderBy('name')->limit(8)->get();
+        $unscoredInternships = (clone $internships)->whereNull('score')->with(['student', 'company'])->orderBy('end_date')->limit(8)->get();
+        $uncertifiedInternships = (clone $internships)->where('status', 'completed')->whereDoesntHave('certificate')->with(['student', 'company'])->orderBy('end_date')->limit(8)->get();
 
         return view('livewire.dashboard', [
             'activeAcademicYear' => $selectedAcademicYear,
@@ -66,6 +71,12 @@ class Dashboard extends Component
             'internshipCount' => $internshipCount,
             'progressPercentage' => $internshipCount > 0 ? (int) round($issuedCount / $internshipCount * 100) : 0,
             'recentCertificates' => (clone $certificates)->with(['internship.student', 'internship.company'])->latest('issued_at')->latest('id')->paginate(5),
+            'unplacedStudents' => $unplacedStudents,
+            'unscoredInternships' => $unscoredInternships,
+            'uncertifiedInternships' => $uncertifiedInternships,
+            'unplacedCount' => Student::query()->where('status', 'active')->whereDoesntHave('internships', fn ($query) => $query->where('academic_year_id', $yearId)->where('semester', $this->semester))->count(),
+            'unscoredCount' => (clone $internships)->whereNull('score')->count(),
+            'uncertifiedCount' => (clone $internships)->where('status', 'completed')->whereDoesntHave('certificate')->count(),
         ])->layout('layouts.app', ['title' => 'Ringkasan', 'breadcrumb' => 'Ringkasan']);
     }
 

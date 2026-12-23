@@ -14,6 +14,46 @@ use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
 class StudentImportService
 {
+    /** @return array{total: int, duplicateCount: int, rows: list<array{line: int, number: string, name: string, issue: string|null}>} */
+    public function preview(UploadedFile $file): array
+    {
+        $sheet = IOFactory::load($file->getRealPath())->getActiveSheet();
+        if ($sheet->getHighestRow() > 2001) {
+            throw ValidationException::withMessages(['spreadsheet' => 'File dibatasi maksimal 2.000 baris data.']);
+        }
+        $rows = $sheet->toArray(null, true, true, true);
+        $headers = array_map(fn ($header) => $this->normalizeHeader((string) $header), array_shift($rows) ?? []);
+        $numberColumn = null;
+        $nameColumn = null;
+        foreach ($headers as $column => $header) {
+            if (in_array($header, ['nisnisn', 'nis', 'nisn'], true)) $numberColumn = $column;
+            if (in_array($header, ['nama', 'namalengkap'], true)) $nameColumn = $column;
+        }
+        if (! $numberColumn || ! $nameColumn) {
+            throw ValidationException::withMessages(['spreadsheet' => 'Kolom NIS/NISN dan Nama wajib tersedia. Gunakan template resmi.']);
+        }
+        $seen = [];
+        $previewRows = [];
+        $duplicateCount = 0;
+        $total = 0;
+        foreach ($rows as $index => $row) {
+            $number = trim((string) ($row[$numberColumn] ?? ''));
+            $name = trim((string) ($row[$nameColumn] ?? ''));
+            if ($number === '' && $name === '') continue;
+            $total++;
+            $issue = null;
+            if ($number === '') $issue = 'NIS/NISN kosong.';
+            elseif ($name === '') $issue = 'Nama siswa kosong.';
+            elseif (isset($seen[mb_strtolower($number)])) $issue = 'NIS/NISN duplikat di file.';
+            elseif (Student::query()->whereRaw('lower(student_number) = ?', [mb_strtolower($number)])->exists()) $issue = 'NIS/NISN sudah terdaftar.';
+            if ($issue) $duplicateCount++;
+            $seen[mb_strtolower($number)] = true;
+            if (count($previewRows) < 100) $previewRows[] = ['line' => $index + 2, 'number' => $number, 'name' => $name, 'issue' => $issue];
+        }
+
+        return ['total' => $total, 'duplicateCount' => $duplicateCount, 'rows' => $previewRows];
+    }
+
     /**
      * @return array{imported: int, skipped: int, errors: list<string>}
      */
@@ -73,7 +113,6 @@ class StudentImportService
             }
 
             $data['status'] ??= '';
-            $statusWasProvided = trim($data['status'] ?? '') !== '';
             $data['gender'] = match (mb_strtoupper($data['gender'] ?? '')) {
                 'L', 'LAKI-LAKI', 'LAKI LAKI', 'M' => 'L',
                 'P', 'PEREMPUAN', 'F' => 'P',
@@ -88,14 +127,9 @@ class StudentImportService
             };
             $existingStudent = Student::query()->where('student_number', $data['student_number'] ?? '')->first();
             if ($existingStudent) {
-                if (! $statusWasProvided) {
-                    $data['status'] = $existingStudent->status;
-                }
-                foreach (['gender', 'email', 'phone', 'address', 'birth_place', 'birth_date'] as $optionalField) {
-                    if ($data[$optionalField] === '' || $data[$optionalField] === null) {
-                        $data[$optionalField] = $existingStudent->{$optionalField};
-                    }
-                }
+                $skipped++;
+                if (count($errors) < 20) $errors[] = 'Baris '.($rowNumber + 2).': NIS/NISN sudah terdaftar; baris dilewati.';
+                continue;
             }
             $emailRule = Rule::unique('students', 'email');
             if ($existingStudent) {
@@ -135,7 +169,7 @@ class StudentImportService
             }
             $class = SchoolClass::query()->firstOrCreate(['name' => $data['class_name']]);
             $major = Major::query()->firstOrCreate(['name' => $data['major']]);
-            $student = $existingStudent ?? new Student;
+            $student = new Student;
             $student->fill([
                 'student_number' => $data['student_number'],
                 'name' => $data['name'],
