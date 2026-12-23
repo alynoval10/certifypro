@@ -20,6 +20,8 @@ class Internship extends Model
         'student_id',
         'student_class_at_placement',
         'student_major_at_placement',
+        'monitoring_date',
+        'duration_months',
         'company_id',
         'academic_year',
         'academic_year_id',
@@ -40,6 +42,8 @@ class Internship extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
+            'monitoring_date' => 'date',
+            'duration_months' => 'integer',
             'score' => 'decimal:2',
         ];
     }

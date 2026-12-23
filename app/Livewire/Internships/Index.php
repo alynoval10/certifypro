@@ -8,8 +8,10 @@ use App\Models\Internship;
 use App\Models\InternshipScore;
 use App\Models\ScoreComponent;
 use App\Models\Student;
+use App\Models\SchoolSetting;
 use App\Models\Teacher;
 use App\Support\AcademicPeriod;
+use App\Support\InternshipSchedule;
 use App\Support\NotifiesUsers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,6 +37,9 @@ class Index extends Component
 
     #[Locked]
     public ?int $editingId = null;
+
+    #[Locked]
+    public ?string $originalStartDate = null;
 
     public array $form = [];
 
@@ -62,6 +67,17 @@ class Index extends Component
     public function updatedStatusFilter(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedFormStartDate(): void
+    {
+        $this->originalStartDate ??= '';
+        $this->applyScheduleTo('form');
+    }
+
+    public function updatedBatchStartDate(): void
+    {
+        $this->applyScheduleTo('batch');
     }
 
     public function updatedBatch(mixed $value, ?string $key = null): void
@@ -102,8 +118,7 @@ class Index extends Component
         $validated = $this->validateWithToast([
             'batch.company_id' => ['required', 'integer', 'exists:companies,id'],
             'batch.academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
-            'batch.start_date' => ['required', 'date', 'before_or_equal:batch.end_date'],
-            'batch.end_date' => ['required', 'date', 'after_or_equal:batch.start_date'],
+            'batch.start_date' => ['required', 'date'],
             'batch.department' => ['nullable', 'string', 'max:120'],
             'batch.school_supervisor_id' => ['nullable', 'integer', 'exists:teachers,id'],
             'selectedStudentIds' => ['required', 'array', 'min:1'],
@@ -117,6 +132,9 @@ class Index extends Component
             return;
         }
         $teacher = Teacher::query()->find($validated['batch']['school_supervisor_id'] ?? null);
+        $durationMonths = $this->defaultDurationMonths();
+        $schedule = app(InternshipSchedule::class)->calculate($validated['batch']['start_date'], $durationMonths);
+        $pickupDate = $schedule['pickup_date']->toDateString();
         $studentsById = Student::query()->whereIn('id', $validated['selectedStudentIds'])->get()->keyBy('id');
         if (Student::query()->whereIn('id', $validated['selectedStudentIds'])->where('status', 'active')->count() !== count($validated['selectedStudentIds'])) {
             $this->addError('selectedStudentIds', 'Siswa yang berstatus Lulus tidak dapat ditempatkan pada Prakerin baru.');
@@ -143,8 +161,10 @@ class Index extends Component
                     'school_supervisor' => $teacher?->name,
                     'school_supervisor_id' => $teacher?->id,
                     'start_date' => $validated['batch']['start_date'],
-                    'end_date' => $validated['batch']['end_date'],
-                    'status' => $validated['batch']['end_date'] < today()->toDateString() ? 'completed' : 'ongoing',
+                    'monitoring_date' => $schedule['monitoring_date']->toDateString(),
+                    'duration_months' => $durationMonths,
+                    'end_date' => $pickupDate,
+                    'status' => $pickupDate < today()->toDateString() ? 'completed' : 'ongoing',
                 ]);
                 $createdCount++;
             }
@@ -157,6 +177,7 @@ class Index extends Component
     public function create(): void
     {
         $this->editingId = null;
+        $this->originalStartDate = null;
         $this->resetForm();
         $this->showForm = true;
     }
@@ -174,9 +195,12 @@ class Index extends Component
             return;
         }
         $this->editingId = $internship->id;
-        $this->form = $internship->only(['student_id', 'company_id', 'academic_year_id', 'department', 'mentor_name', 'school_supervisor', 'school_supervisor_id', 'start_date', 'end_date', 'final_note']);
+        $this->form = $internship->only(['student_id', 'company_id', 'academic_year_id', 'department', 'mentor_name', 'school_supervisor', 'school_supervisor_id', 'start_date', 'end_date', 'monitoring_date', 'duration_months', 'final_note']);
         $this->form['start_date'] = $internship->start_date?->format('Y-m-d');
         $this->form['end_date'] = $internship->end_date?->format('Y-m-d');
+        $this->form['monitoring_date'] = $internship->monitoring_date?->format('Y-m-d') ?? app(InternshipSchedule::class)->monitoringDateBetween($internship->start_date, $internship->end_date)->toDateString();
+        $this->form['duration_months'] = $internship->duration_months ?? $this->defaultDurationMonths();
+        $this->originalStartDate = $this->form['start_date'];
         $this->showForm = true;
     }
 
@@ -205,8 +229,7 @@ class Index extends Component
             'form.department' => ['nullable', 'string', 'max:120'],
             'form.mentor_name' => ['nullable', 'string', 'max:255'],
             'form.school_supervisor_id' => ['nullable', 'integer', 'exists:teachers,id'],
-            'form.start_date' => ['required', 'date', 'before_or_equal:form.end_date'],
-            'form.end_date' => ['required', 'date', 'after_or_equal:form.start_date'],
+            'form.start_date' => ['required', 'date'],
             'form.final_note' => ['nullable', 'string', 'max:4000'],
         ])['form'];
         $period = AcademicPeriod::current();
@@ -217,6 +240,17 @@ class Index extends Component
         $student = Student::query()->findOrFail($data['student_id']);
         $data['student_class_at_placement'] = $student->class_name;
         $data['student_major_at_placement'] = $student->major;
+        if (! $internship->exists || $data['start_date'] !== $this->originalStartDate) {
+            $durationMonths = $internship->exists ? (int) ($this->form['duration_months'] ?: $this->defaultDurationMonths()) : $this->defaultDurationMonths();
+            $schedule = app(InternshipSchedule::class)->calculate($data['start_date'], $durationMonths);
+            $data['monitoring_date'] = $schedule['monitoring_date']->toDateString();
+            $data['duration_months'] = $durationMonths;
+            $data['end_date'] = $schedule['pickup_date']->toDateString();
+        } else {
+            $data['monitoring_date'] = $internship->monitoring_date?->toDateString() ?? app(InternshipSchedule::class)->monitoringDateBetween($internship->start_date, $internship->end_date)->toDateString();
+            $data['duration_months'] = $internship->duration_months;
+            $data['end_date'] = $internship->end_date->toDateString();
+        }
         $data['school_supervisor'] = $teacher?->name ?? ($internship->exists ? $internship->school_supervisor : null);
         $data['status'] = $data['end_date'] < today()->toDateString() ? 'completed' : 'ongoing';
         $internship->fill($data)->save();
@@ -246,6 +280,7 @@ class Index extends Component
     {
         $this->showForm = false;
         $this->editingId = null;
+        $this->originalStartDate = null;
         $this->resetForm();
         $this->resetValidation();
         if (request()->routeIs('internships.create', 'internships.edit')) {
@@ -294,15 +329,29 @@ class Index extends Component
                     $query->where(fn (Builder $students) => $students->where('name', 'like', "%{$search}%")->orWhere('student_number', 'like', "%{$search}%"));
                 })->orderBy('name')->limit(300)->get(),
             'selectedStudents' => Student::query()->whereIn('id', $this->selectedStudentIds)->orderBy('name')->get(),
+            'dudiGroups' => Internship::query()->with(['company', 'student'])
+                ->where('academic_year_id', AcademicPeriod::yearId())
+                ->where('semester', AcademicPeriod::semester())
+                ->orderBy('company_id')->orderBy('start_date')
+                ->get()->groupBy('company_id')->map(function ($placements) {
+                    return [
+                        'company' => $placements->first()->company,
+                        'placements' => $placements->map(fn (Internship $item) => [
+                            'item' => $item,
+                            ...app(InternshipSchedule::class)->timeline($item),
+                        ])->values(),
+                    ];
+                })->values(),
         ])->layout('layouts.app', ['title' => 'Data Prakerin', 'breadcrumb' => 'Data Prakerin']);
     }
 
     private function resetForm(): void
     {
+        $durationMonths = $this->defaultDurationMonths();
         $this->form = [
             'student_id' => '', 'company_id' => '', 'academic_year_id' => AcademicPeriod::yearId() ?? '',
             'department' => '', 'mentor_name' => '', 'school_supervisor_id' => '', 'start_date' => '',
-            'end_date' => '', 'final_note' => '',
+            'monitoring_date' => '', 'duration_months' => $durationMonths, 'end_date' => '', 'final_note' => '',
         ];
         $this->batch = [
             'company_id' => '',
@@ -311,7 +360,28 @@ class Index extends Component
             'mentor_name' => '',
             'school_supervisor_id' => '',
             'start_date' => '',
+            'monitoring_date' => '',
+            'duration_months' => $durationMonths,
             'end_date' => '',
         ];
+    }
+
+    private function defaultDurationMonths(): int
+    {
+        return (int) (SchoolSetting::query()->value('internship_duration_months') ?: 5);
+    }
+
+    private function applyScheduleTo(string $property): void
+    {
+        $start = $this->{$property}['start_date'] ?? null;
+        if (! $start) {
+            $this->{$property}['monitoring_date'] = '';
+            $this->{$property}['end_date'] = '';
+            return;
+        }
+        $durationMonths = (int) ($this->{$property}['duration_months'] ?? $this->defaultDurationMonths());
+        $schedule = app(InternshipSchedule::class)->calculate($start, $durationMonths);
+        $this->{$property}['monitoring_date'] = $schedule['monitoring_date']->toDateString();
+        $this->{$property}['end_date'] = $schedule['pickup_date']->toDateString();
     }
 }

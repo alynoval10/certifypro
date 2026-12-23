@@ -14,6 +14,7 @@ class SchoolSetting extends Model
         'email',
         'principal_name',
         'principal_nip',
+        'internship_duration_months',
         'certificate_signature_text',
         'rank_certificate_signature_text',
         'rank_certificate_academic_year',
@@ -22,4 +23,9 @@ class SchoolSetting extends Model
         'program_head_nip',
         'logo_path',
     ];
+
+    protected function casts(): array
+    {
+        return ['internship_duration_months' => 'integer'];
+    }
 }

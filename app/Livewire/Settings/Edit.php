@@ -29,6 +29,8 @@ class Edit extends Component
 
     public string $principalNip = '';
 
+    public int $internshipDurationMonths = 5;
+
     public string $certificateSignatureText = '';
 
     public string $rankCertificateSignatureText = '';
@@ -49,6 +51,7 @@ class Edit extends Component
         $this->email = $school->email ?? '';
         $this->principalName = $school->principal_name;
         $this->principalNip = $school->principal_nip ?? '';
+        $this->internshipDurationMonths = $school->internship_duration_months ?: 5;
         $this->certificateSignatureText = $school->certificate_signature_text ?? '';
         $this->rankCertificateSignatureText = $school->rank_certificate_signature_text ?? '';
         $this->programHeadName = $school->program_head_name ?? '';
@@ -65,6 +68,7 @@ class Edit extends Component
             'email' => ['nullable', 'email', 'max:255'],
             'principalName' => ['required', 'string', 'max:120'],
             'principalNip' => ['nullable', 'string', 'max:30'],
+            'internshipDurationMonths' => ['required', 'integer', 'min:1', 'max:12'],
             'certificateSignatureText' => ['nullable', 'string', 'max:150'],
             'rankCertificateSignatureText' => ['nullable', 'string', 'max:150'],
             'programHeadName' => ['nullable', 'string', 'max:120'],
@@ -81,6 +85,7 @@ class Edit extends Component
             'email' => $validated['email'] ?: null,
             'principal_name' => $validated['principalName'],
             'principal_nip' => $validated['principalNip'] ?: null,
+            'internship_duration_months' => $validated['internshipDurationMonths'],
             'certificate_signature_text' => $validated['certificateSignatureText'] ?: null,
             'rank_certificate_signature_text' => $validated['rankCertificateSignatureText'] ?: null,
             'program_head_name' => $validated['programHeadName'] ?: null,
