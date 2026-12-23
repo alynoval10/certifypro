@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
-use App\Models\SchoolSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +22,7 @@ class AuthenticatedSessionController extends Controller
             'canSetup' => User::query()->doesntExist(),
             'academicYears' => AcademicYear::query()->orderByDesc('starts_on')->get(),
             'activeAcademicYear' => AcademicYear::active(),
-            'defaultSemester' => SchoolSetting::query()->value('rank_certificate_semester') ?: 'Ganjil',
+            'defaultSemester' => 'Ganjil',
         ]);
     }
 
