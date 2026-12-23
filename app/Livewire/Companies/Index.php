@@ -4,9 +4,11 @@ namespace App\Livewire\Companies;
 
 use App\Models\Company;
 use App\Services\CompanySpreadsheetService;
+use App\Support\NotifiesUsers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -15,6 +17,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use NotifiesUsers;
     use WithFileUploads;
     use WithPagination;
 
@@ -66,7 +69,7 @@ class Index extends Component
     public function save(): void
     {
         $company = $this->editingId ? Company::query()->findOrFail($this->editingId) : new Company;
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'form.name' => ['required', 'string', 'max:255', Rule::unique('companies', 'name')->ignore($company)],
             'form.industry' => ['nullable', 'string', 'max:120'],
             'form.leader_name' => ['nullable', 'string', 'max:255'],
@@ -79,27 +82,32 @@ class Index extends Component
         $company->fill($validated)->save();
         $this->showForm = false;
         $this->resetForm();
-        session()->flash('success', 'Data mitra berhasil disimpan.');
+        $this->toastSuccess('Data mitra berhasil disimpan.');
 
-        $this->redirectRoute('companies.index');
     }
 
     public function delete(int $companyId): void
     {
         $company = Company::query()->findOrFail($companyId);
         if ($company->internships()->exists()) {
-            session()->flash('error', 'Mitra memiliki riwayat Prakerin dan tidak dapat dihapus.');
+            $this->toastWarning('Mitra memiliki riwayat Prakerin dan tidak dapat dihapus.');
 
             return;
         }
         $company->delete();
-        session()->flash('success', 'Data mitra berhasil dihapus.');
+        $this->toastSuccess('Data mitra berhasil dihapus.');
     }
 
     public function importSpreadsheet(): void
     {
-        $this->validate(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
-        $this->importSummary = app(CompanySpreadsheetService::class)->import($this->spreadsheet);
+        $this->validateWithToast(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
+        try {
+            $this->importSummary = app(CompanySpreadsheetService::class)->import($this->spreadsheet);
+        } catch (ValidationException $exception) {
+            $this->toastError($exception->validator->errors()->first());
+            throw $exception;
+        }
+        $this->toastSuccess($this->importSummary['imported'].' mitra berhasil diimpor'.($this->importSummary['skipped'] > 0 ? ', '.$this->importSummary['skipped'].' baris dilewati.' : '.'));
         $this->reset('spreadsheet');
         $this->resetPage();
     }
@@ -111,7 +119,6 @@ class Index extends Component
         $this->resetForm();
         $this->resetValidation();
         if (request()->routeIs('companies.create', 'companies.edit')) {
-            $this->redirectRoute('companies.index');
 
             return;
         }

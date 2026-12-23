@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Backups;
 
+use App\Support\NotifiesUsers;
 use App\Services\DatabaseBackupService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
@@ -10,14 +11,16 @@ use RuntimeException;
 
 class Index extends Component
 {
+    use NotifiesUsers;
+
     public function createBackup(DatabaseBackupService $backups): void
     {
         try {
             $filename = $backups->create();
-            session()->flash('success', 'Backup berhasil dibuat: '.$filename);
+            $this->toastSuccess('Backup berhasil dibuat: '.$filename);
         } catch (\Throwable $exception) {
             report($exception);
-            session()->flash('error', $exception instanceof RuntimeException ? $exception->getMessage() : 'Backup gagal dibuat. Periksa log aplikasi.');
+            $this->toastError($exception instanceof RuntimeException ? $exception->getMessage() : 'Backup gagal dibuat. Periksa log aplikasi.');
         }
     }
 
@@ -25,10 +28,10 @@ class Index extends Component
     {
         try {
             $safetyBackup = $backups->restore($filename);
-            session()->flash('success', 'Database dipulihkan. Salinan database sebelum pemulihan tersimpan sebagai '.$safetyBackup.'.');
+            $this->toastSuccess('Database dipulihkan. Salinan database sebelum pemulihan tersimpan sebagai '.$safetyBackup.'.');
         } catch (\Throwable $exception) {
             report($exception);
-            session()->flash('error', $exception instanceof RuntimeException ? $exception->getMessage() : 'Pemulihan gagal. Periksa log aplikasi.');
+            $this->toastError($exception instanceof RuntimeException ? $exception->getMessage() : 'Pemulihan gagal. Periksa log aplikasi.');
         }
     }
 

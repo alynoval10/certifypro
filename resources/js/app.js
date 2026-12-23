@@ -99,3 +99,65 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
         }
     });
 });
+
+const activeToastKeys = new Map();
+
+const showToast = ({ type = 'info', message = '' } = {}) => {
+    const viewport = document.querySelector('[data-toast-viewport]');
+    if (!viewport || !message) return;
+
+    const severity = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+    const text = String(message);
+    const key = `${severity}:${text}`;
+    const now = Date.now();
+    if ((activeToastKeys.get(key) || 0) > now) return;
+    activeToastKeys.set(key, now + 1200);
+
+    const labels = {
+        success: ['Berhasil', '✓'],
+        error: ['Tidak berhasil', '×'],
+        warning: ['Perlu diperhatikan', '!'],
+        info: ['Informasi', 'i'],
+    };
+
+    const toast = document.createElement('article');
+    toast.className = `toast-card toast-card-${severity}`;
+    toast.setAttribute('role', severity === 'error' ? 'alert' : 'status');
+    toast.setAttribute('aria-live', severity === 'error' ? 'assertive' : 'polite');
+
+    const icon = document.createElement('span');
+    icon.className = `toast-icon toast-icon-${severity}`;
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = labels[severity][1];
+
+    const copy = document.createElement('div');
+    copy.className = 'min-w-0 flex-1';
+    const heading = document.createElement('p');
+    heading.className = 'toast-heading';
+    heading.textContent = labels[severity][0];
+    const body = document.createElement('p');
+    body.className = 'toast-message';
+    body.textContent = text;
+    copy.append(heading, body);
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'toast-close';
+    close.setAttribute('aria-label', 'Tutup notifikasi');
+    close.textContent = '×';
+
+    let timeout;
+    const dismiss = () => {
+        window.clearTimeout(timeout);
+        toast.classList.add('is-leaving');
+        window.setTimeout(() => toast.remove(), 220);
+    };
+    close.addEventListener('click', dismiss);
+    toast.append(icon, copy, close);
+    viewport.append(toast);
+    requestAnimationFrame(() => toast.classList.add('is-visible'));
+    timeout = window.setTimeout(dismiss, severity === 'error' ? 8000 : 5200);
+};
+
+window.addEventListener('certifypro-toast', (event) => showToast(event.detail));
+(window.certifyProInitialToasts || []).forEach(showToast);

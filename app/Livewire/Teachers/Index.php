@@ -4,9 +4,11 @@ namespace App\Livewire\Teachers;
 
 use App\Models\Teacher;
 use App\Services\TeacherSpreadsheetService;
+use App\Support\NotifiesUsers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -15,6 +17,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use NotifiesUsers;
     use WithFileUploads;
     use WithPagination;
 
@@ -61,7 +64,7 @@ class Index extends Component
     public function save(): void
     {
         $teacher = $this->editingId ? Teacher::query()->findOrFail($this->editingId) : new Teacher;
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'form.name' => ['required', 'string', 'max:255'],
             'form.nip' => ['nullable', 'string', 'max:30', Rule::unique('teachers', 'nip')->ignore($teacher)],
             'form.email' => ['nullable', 'email', 'max:255'],
@@ -71,25 +74,31 @@ class Index extends Component
         $this->showForm = false;
         $this->editingId = null;
         $this->resetForm();
-        session()->flash('success', 'Data guru pembimbing berhasil disimpan.');
+        $this->toastSuccess('Data guru pembimbing berhasil disimpan.');
     }
 
     public function delete(int $teacherId): void
     {
         $teacher = Teacher::query()->findOrFail($teacherId);
         if ($teacher->internships()->exists()) {
-            session()->flash('error', 'Guru ini sudah terhubung dengan catatan Prakerin dan tidak dapat dihapus.');
+            $this->toastWarning('Guru ini sudah terhubung dengan catatan Prakerin dan tidak dapat dihapus.');
 
             return;
         }
         $teacher->delete();
-        session()->flash('success', 'Data guru pembimbing berhasil dihapus.');
+        $this->toastSuccess('Data guru pembimbing berhasil dihapus.');
     }
 
     public function importSpreadsheet(): void
     {
-        $this->validate(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
-        $this->importSummary = app(TeacherSpreadsheetService::class)->import($this->spreadsheet);
+        $this->validateWithToast(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
+        try {
+            $this->importSummary = app(TeacherSpreadsheetService::class)->import($this->spreadsheet);
+        } catch (ValidationException $exception) {
+            $this->toastError($exception->validator->errors()->first());
+            throw $exception;
+        }
+        $this->toastSuccess($this->importSummary['imported'].' guru berhasil diimpor'.($this->importSummary['skipped'] > 0 ? ', '.$this->importSummary['skipped'].' baris dilewati.' : '.'));
         $this->reset('spreadsheet');
         $this->resetPage();
     }

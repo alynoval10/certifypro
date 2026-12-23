@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Certificates;
 
+use App\Support\NotifiesUsers;
 use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\SchoolSetting;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class Show extends Component
 {
+    use NotifiesUsers;
+
     #[Locked]
     public Certificate $certificate;
 
@@ -40,13 +43,13 @@ class Show extends Component
 
             return;
         }
-        $validated = $this->validate(['revokeReason' => ['required', 'string', 'max:1000']]);
+        $validated = $this->validateWithToast(['revokeReason' => ['required', 'string', 'max:1000']]);
         $this->certificate->update([
             'status' => 'revoked',
             'revoked_at' => now(),
             'revoke_reason' => $validated['revokeReason'],
         ]);
-        session()->flash('success', 'Sertifikat berhasil dicabut.');
+        $this->toastSuccess('Sertifikat berhasil dicabut.');
         $this->revokeReason = '';
     }
 

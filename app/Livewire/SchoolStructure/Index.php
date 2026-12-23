@@ -5,12 +5,15 @@ namespace App\Livewire\SchoolStructure;
 use App\Models\AcademicYear;
 use App\Models\Major;
 use App\Models\SchoolClass;
+use App\Support\NotifiesUsers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class Index extends Component
 {
+    use NotifiesUsers;
+
     public string $className = '';
 
     /** @var array<int, string> */
@@ -34,23 +37,23 @@ class Index extends Component
 
     public function addClass(): void
     {
-        $validated = $this->validate(['className' => ['required', 'string', 'max:50', 'unique:school_classes,name']]);
+        $validated = $this->validateWithToast(['className' => ['required', 'string', 'max:50', 'unique:school_classes,name']]);
         SchoolClass::query()->create(['name' => trim($validated['className'])]);
         $this->reset('className');
-        session()->flash('success', 'Kelas berhasil ditambahkan.');
+        $this->toastSuccess('Kelas berhasil ditambahkan.');
     }
 
     public function deleteClass(int $id): void
     {
         $class = SchoolClass::query()->findOrFail($id);
         if ($class->students()->exists()) {
-            session()->flash('error', 'Kelas masih dipakai peserta didik dan tidak dapat dihapus.');
+            $this->toastWarning('Kelas masih dipakai peserta didik dan tidak dapat dihapus.');
 
             return;
         }
         $class->delete();
         $this->reset('selectedClassIds');
-        session()->flash('success', 'Kelas berhasil dihapus.');
+        $this->toastSuccess('Kelas berhasil dihapus.');
     }
 
     public function selectDeletableClasses(): void
@@ -70,7 +73,7 @@ class Index extends Component
 
     public function deleteSelectedClasses(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'selectedClassIds' => ['required', 'array', 'min:1'],
             'selectedClassIds.*' => ['required', 'integer', 'distinct', 'exists:school_classes,id'],
         ]);
@@ -84,33 +87,33 @@ class Index extends Component
         $this->reset('selectedClassIds');
 
         if ($deletedCount === 0) {
-            session()->flash('error', 'Tidak ada kelas yang dihapus karena kelas terpilih masih dipakai peserta didik.');
+            $this->toastWarning('Tidak ada kelas yang dihapus karena kelas terpilih masih dipakai peserta didik.');
 
             return;
         }
 
-        session()->flash('success', $deletedCount.' kelas berhasil dihapus.'.($skippedCount > 0 ? ' '.$skippedCount.' kelas dilewati karena masih dipakai peserta didik.' : ''));
+        $this->toastSuccess($deletedCount.' kelas berhasil dihapus.'.($skippedCount > 0 ? ' '.$skippedCount.' kelas dilewati karena masih dipakai peserta didik.' : ''));
     }
 
     public function addMajor(): void
     {
-        $validated = $this->validate(['majorName' => ['required', 'string', 'max:120', 'unique:majors,name']]);
+        $validated = $this->validateWithToast(['majorName' => ['required', 'string', 'max:120', 'unique:majors,name']]);
         Major::query()->create(['name' => trim($validated['majorName'])]);
         $this->reset('majorName');
-        session()->flash('success', 'Jurusan berhasil ditambahkan.');
+        $this->toastSuccess('Jurusan berhasil ditambahkan.');
     }
 
     public function deleteMajor(int $id): void
     {
         $major = Major::query()->findOrFail($id);
         if ($major->students()->exists()) {
-            session()->flash('error', 'Jurusan masih dipakai peserta didik dan tidak dapat dihapus.');
+            $this->toastWarning('Jurusan masih dipakai peserta didik dan tidak dapat dihapus.');
 
             return;
         }
         $major->delete();
         $this->reset('selectedMajorIds');
-        session()->flash('success', 'Jurusan berhasil dihapus.');
+        $this->toastSuccess('Jurusan berhasil dihapus.');
     }
 
     public function selectDeletableMajors(): void
@@ -130,7 +133,7 @@ class Index extends Component
 
     public function deleteSelectedMajors(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'selectedMajorIds' => ['required', 'array', 'min:1'],
             'selectedMajorIds.*' => ['required', 'integer', 'distinct', 'exists:majors,id'],
         ]);
@@ -144,17 +147,17 @@ class Index extends Component
         $this->reset('selectedMajorIds');
 
         if ($deletedCount === 0) {
-            session()->flash('error', 'Tidak ada jurusan yang dihapus karena jurusan terpilih masih dipakai peserta didik.');
+            $this->toastWarning('Tidak ada jurusan yang dihapus karena jurusan terpilih masih dipakai peserta didik.');
 
             return;
         }
 
-        session()->flash('success', $deletedCount.' jurusan berhasil dihapus.'.($skippedCount > 0 ? ' '.$skippedCount.' jurusan dilewati karena masih dipakai peserta didik.' : ''));
+        $this->toastSuccess($deletedCount.' jurusan berhasil dihapus.'.($skippedCount > 0 ? ' '.$skippedCount.' jurusan dilewati karena masih dipakai peserta didik.' : ''));
     }
 
     public function addAcademicYear(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'yearStartsOn' => ['required', 'date'],
             'yearEndsOn' => ['required', 'date', 'after:yearStartsOn'],
         ]);
@@ -172,7 +175,7 @@ class Index extends Component
         ]);
         $this->yearStartsOn = now()->addYear()->month(7)->day(1)->format('Y-m-d');
         $this->yearEndsOn = now()->addYears(2)->month(6)->day(30)->format('Y-m-d');
-        session()->flash('success', 'Tahun ajaran '.$name.' berhasil ditambahkan.');
+        $this->toastSuccess('Tahun ajaran '.$name.' berhasil ditambahkan.');
     }
 
     public function activateAcademicYear(int $id): void
@@ -182,19 +185,19 @@ class Index extends Component
             AcademicYear::query()->where('is_active', true)->update(['is_active' => false]);
             $year->update(['is_active' => true]);
         });
-        session()->flash('success', 'Tahun ajaran '.$year->name.' sekarang aktif.');
+        $this->toastSuccess('Tahun ajaran '.$year->name.' sekarang aktif.');
     }
 
     public function deleteAcademicYear(int $id): void
     {
         $year = AcademicYear::query()->findOrFail($id);
         if ($year->is_active || $year->internships()->exists()) {
-            session()->flash('error', $year->is_active ? 'Tahun ajaran aktif tidak dapat dihapus.' : 'Tahun ajaran dengan riwayat Prakerin tidak dapat dihapus.');
+            $this->toastWarning($year->is_active ? 'Tahun ajaran aktif tidak dapat dihapus.' : 'Tahun ajaran dengan riwayat Prakerin tidak dapat dihapus.');
 
             return;
         }
         $year->delete();
-        session()->flash('success', 'Tahun ajaran berhasil dihapus.');
+        $this->toastSuccess('Tahun ajaran berhasil dihapus.');
     }
 
     public function render(): View

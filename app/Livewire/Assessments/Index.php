@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Assessments;
 
+use App\Support\NotifiesUsers;
 use App\Models\AcademicYear;
 use App\Models\Internship;
 use App\Models\InternshipScore;
@@ -18,6 +19,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Index extends Component
 {
+    use NotifiesUsers;
+
     use WithFileUploads;
     use WithPagination;
 
@@ -53,18 +56,24 @@ class Index extends Component
 
     public function importSpreadsheet(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
             'spreadsheet' => ['required', 'file', 'mimes:xlsx', 'extensions:xlsx', 'max:10240'],
         ]);
-        $this->importSummary = app(AssessmentSpreadsheetService::class)->import($this->spreadsheet, AcademicPeriod::yearId(), AcademicPeriod::semester());
+        try {
+            $this->importSummary = app(AssessmentSpreadsheetService::class)->import($this->spreadsheet, AcademicPeriod::yearId(), AcademicPeriod::semester());
+        } catch (ValidationException $exception) {
+            $this->toastError($exception->validator->errors()->first());
+            throw $exception;
+        }
+        $this->toastSuccess($this->importSummary['imported'].' nilai berhasil diimpor'.($this->importSummary['skipped'] > 0 ? ', '.$this->importSummary['skipped'].' baris dilewati.' : '.'));
         $this->reset('spreadsheet');
         $this->loadScores();
     }
 
     public function exportSpreadsheet(): StreamedResponse
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
         ]);
 
@@ -73,7 +82,7 @@ class Index extends Component
 
     public function saveScores(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'academicYearId' => ['required', 'integer', 'exists:academic_years,id'],
             'scores' => ['array'],
             'scores.*' => ['array'],
@@ -125,7 +134,7 @@ class Index extends Component
             }
         });
 
-        session()->flash('success', 'Nilai siswa berhasil disimpan dan nilai akhir dihitung ulang.');
+        $this->toastSuccess('Nilai siswa berhasil disimpan dan nilai akhir dihitung ulang.');
         $this->loadScores();
     }
 

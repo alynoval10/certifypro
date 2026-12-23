@@ -10,6 +10,7 @@ use App\Models\ScoreComponent;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Support\AcademicPeriod;
+use App\Support\NotifiesUsers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use NotifiesUsers;
     use WithPagination;
 
     #[Url(as: 'q')]
@@ -97,7 +99,7 @@ class Index extends Component
 
     public function saveBatchPlacement(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'batch.company_id' => ['required', 'integer', 'exists:companies,id'],
             'batch.academic_year_id' => ['required', 'integer', 'exists:academic_years,id'],
             'batch.start_date' => ['required', 'date', 'before_or_equal:batch.end_date'],
@@ -141,7 +143,7 @@ class Index extends Component
         });
 
         $this->selectedStudentIds = [];
-        session()->flash('success', $createdCount.' siswa berhasil ditempatkan di '.$company->name.'.');
+        $this->toastSuccess($createdCount.' siswa berhasil ditempatkan di '.$company->name.'.');
     }
 
     public function create(): void
@@ -155,7 +157,7 @@ class Index extends Component
     {
         $internship = Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($internshipId);
         if ($internship->certificate()->exists()) {
-            session()->flash('error', 'Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
+            $this->toastWarning('Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
 
             return;
         }
@@ -170,13 +172,13 @@ class Index extends Component
     {
         $internship = $this->editingId ? Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($this->editingId) : new Internship;
         if ($internship->exists && $internship->certificate()->exists()) {
-            session()->flash('error', 'Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
+            $this->toastWarning('Data Prakerin yang sudah memiliki sertifikat tidak dapat diubah.');
             $this->showForm = false;
 
             return;
         }
         $existingStudentId = $internship->exists ? $internship->student_id : null;
-        $data = $this->validate([
+        $data = $this->validateWithToast([
             'form.student_id' => [
                 'required',
                 'integer',
@@ -201,21 +203,20 @@ class Index extends Component
         $internship->fill($data)->save();
         $this->showForm = false;
         $this->resetForm();
-        session()->flash('success', 'Data Prakerin berhasil disimpan.');
+        $this->toastSuccess('Data Prakerin berhasil disimpan.');
 
-        $this->redirectRoute('internships.index');
     }
 
     public function delete(int $internshipId): void
     {
         $internship = Internship::query()->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester())->findOrFail($internshipId);
         if ($internship->certificate()->exists()) {
-            session()->flash('error', 'Prakerin yang memiliki sertifikat tidak dapat dihapus.');
+            $this->toastWarning('Prakerin yang memiliki sertifikat tidak dapat dihapus.');
 
             return;
         }
         $internship->delete();
-        session()->flash('success', 'Data Prakerin berhasil dihapus.');
+        $this->toastSuccess('Data Prakerin berhasil dihapus.');
     }
 
     public function closeForm(): void
@@ -225,7 +226,6 @@ class Index extends Component
         $this->resetForm();
         $this->resetValidation();
         if (request()->routeIs('internships.create', 'internships.edit')) {
-            $this->redirectRoute('internships.index');
 
             return;
         }

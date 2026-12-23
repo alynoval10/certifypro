@@ -3,6 +3,7 @@
 namespace App\Livewire\Users;
 
 use App\Models\User;
+use App\Support\NotifiesUsers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -12,6 +13,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use NotifiesUsers;
     use WithPagination;
 
     public bool $showForm = false;
@@ -44,7 +46,7 @@ class Index extends Component
     public function save(): void
     {
         $user = $this->editingId ? User::query()->findOrFail($this->editingId) : new User;
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'form.name' => ['required', 'string', 'max:255'],
             'form.email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
             'form.password' => [$this->editingId ? 'nullable' : 'required', 'string', 'min:6', 'max:255'],
@@ -58,22 +60,26 @@ class Index extends Component
         $user->save();
 
         $this->closeForm();
-        session()->flash('success', 'Akun pengguna berhasil disimpan.');
+        $this->toastSuccess('Akun pengguna berhasil disimpan.');
     }
 
     public function delete(int $userId): void
     {
-        abort_if($userId === Auth::id(), 403);
+        if ($userId === Auth::id()) {
+            $this->toastWarning('Akun yang sedang digunakan tidak dapat dihapus.');
+
+            return;
+        }
 
         $user = User::query()->findOrFail($userId);
         if (User::query()->count() <= 1) {
-            session()->flash('error', 'Akun terakhir tidak dapat dihapus.');
+            $this->toastWarning('Akun terakhir tidak dapat dihapus.');
 
             return;
         }
 
         $user->delete();
-        session()->flash('success', 'Akun pengguna berhasil dihapus.');
+        $this->toastSuccess('Akun pengguna berhasil dihapus.');
     }
 
     public function closeForm(): void

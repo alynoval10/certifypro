@@ -48,7 +48,7 @@
         }
     </style>
     @unless ($batchMode ?? false)<div class="no-print mx-auto mb-5 flex max-w-5xl flex-wrap items-center justify-between gap-3"><a wire:navigate href="{{ route('certificates.index') }}" class="back-link">← Kembali ke daftar</a><div class="flex gap-2"><a href="{{ $verificationUrl }}" target="_blank" class="secondary-button">Lihat verifikasi</a><select class="search-input" wire:model.live="printSide" aria-label="Pilih sisi sertifikat untuk dicetak"><option value="front">Depan saja</option><option value="back">Belakang saja</option><option value="both">Depan dan belakang</option></select><button type="button" onclick="window.print()" class="primary-button">Cetak {{ $printSide === 'both' ? 'depan & belakang' : ($printSide === 'front' ? 'depan' : 'belakang') }}</button></div></div>
-    @if (session('success'))<div class="no-print mx-auto mb-4 max-w-5xl rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">{{ session('success') }}</div>@endif @endunless
+    @endunless
     @if (($printSide ?? 'both') !== 'back')
     <main class="certificate-sheet mx-auto">
         <div class="certificate-frame shadow-xl shadow-slate-300/70" style="--template-primary: {{ $template?->primary_color ?? '#1e1b4b' }}; --template-accent: {{ $template?->accent_color ?? '#b58b45' }}">

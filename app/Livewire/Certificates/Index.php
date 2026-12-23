@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Certificates;
 
+use App\Support\NotifiesUsers;
 use App\Models\Certificate;
 use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
@@ -12,6 +13,8 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use NotifiesUsers;
+
     use WithPagination;
 
     #[Url(as: 'q')]
@@ -39,7 +42,7 @@ class Index extends Component
 
         if (count($this->selectedIds) > 200) {
             $this->selectedIds = array_slice($this->selectedIds, 0, 200);
-            session()->flash('error', 'Cetak massal dibatasi 200 sertifikat per sekali cetak.');
+            $this->toastWarning('Cetak massal dibatasi 200 sertifikat per sekali cetak.');
         }
     }
 
@@ -58,7 +61,7 @@ class Index extends Component
 
         $this->selectedIds = $eligibleIds;
         if ($totalIssued > 200) {
-            session()->flash('error', 'Cetak massal dibatasi 200 sertifikat. Dipilih 200 sertifikat terbit terbaru dari '.$totalIssued.' hasil.');
+            $this->toastWarning('Cetak massal dibatasi 200 sertifikat. Dipilih 200 sertifikat terbit terbaru dari '.$totalIssued.' hasil.');
         }
     }
 
@@ -75,7 +78,7 @@ class Index extends Component
 
         $this->selectedIds = array_values(array_diff(array_map('strval', $this->selectedIds), [(string) $certificateId]));
         $this->resetPage();
-        session()->flash('success', 'Sertifikat '.$certificateNumber.' berhasil dihapus.');
+        $this->toastSuccess('Sertifikat '.$certificateNumber.' berhasil dihapus.');
     }
 
     public function deleteSelected(): void
@@ -94,7 +97,7 @@ class Index extends Component
         $deletedCount = $this->filteredCertificates()->whereKey($ids)->delete();
         $this->selectedIds = [];
         $this->resetPage();
-        session()->flash('success', $deletedCount.' sertifikat berhasil dihapus.');
+        $this->toastSuccess($deletedCount.' sertifikat berhasil dihapus.');
     }
 
     public function render(): View

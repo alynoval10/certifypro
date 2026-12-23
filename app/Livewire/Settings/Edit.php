@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use App\Support\NotifiesUsers;
 use App\Models\AcademicYear;
 use App\Models\SchoolSetting;
 use Illuminate\Contracts\View\View;
@@ -11,6 +12,8 @@ use Livewire\WithFileUploads;
 
 class Edit extends Component
 {
+    use NotifiesUsers;
+
     use WithFileUploads;
 
     public string $schoolName = '';
@@ -61,7 +64,7 @@ class Edit extends Component
 
     public function save(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'schoolName' => ['required', 'string', 'max:255'],
             'npsn' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:2000'],
@@ -99,7 +102,7 @@ class Edit extends Component
             Storage::disk('public')->delete($previousLogo);
         }
         $this->reset('logo');
-        session()->flash('success', 'Identitas sekolah berhasil diperbarui.');
+        $this->toastSuccess('Identitas sekolah berhasil diperbarui.');
     }
 
     public function render(): View

@@ -10,6 +10,7 @@
     @livewireStyles
 </head>
 <body class="min-h-screen bg-[#f5f7fb] text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div data-toast-viewport class="toast-viewport" role="region" aria-label="Notifikasi" aria-live="polite" aria-atomic="false"></div>
     <div class="min-h-screen lg:flex">
         <div class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-[2px] lg:hidden" data-sidebar-overlay></div>
         <aside class="fixed inset-y-0 left-0 z-50 flex w-[264px] -translate-x-full flex-col overflow-hidden border-r border-slate-200/80 bg-white transition-transform duration-300 lg:static lg:z-auto lg:h-screen lg:shrink-0 lg:translate-x-0" data-sidebar>
@@ -155,5 +156,17 @@
         </div>
     </div>
     @livewireScripts
+    <script>
+        @php
+            $initialToasts = array_values(array_filter([
+                session('success') ? ['type' => 'success', 'message' => session('success')] : null,
+                session('error') ? ['type' => 'error', 'message' => session('error')] : null,
+                session('warning') ? ['type' => 'warning', 'message' => session('warning')] : null,
+                session('info') ? ['type' => 'info', 'message' => session('info')] : null,
+                $errors->any() ? ['type' => 'error', 'message' => $errors->first()] : null,
+            ]));
+        @endphp
+        window.certifyProInitialToasts = {{ Illuminate\Support\Js::from($initialToasts) }};
+    </script>
 </body>
 </html>

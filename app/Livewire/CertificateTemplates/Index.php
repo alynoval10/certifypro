@@ -2,6 +2,7 @@
 
 namespace App\Livewire\CertificateTemplates;
 
+use App\Support\NotifiesUsers;
 use App\Models\CertificateTemplate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -10,6 +11,8 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    use NotifiesUsers;
+
     #[Locked]
     public ?int $editingId = null;
 
@@ -33,7 +36,7 @@ class Index extends Component
     {
         $template = CertificateTemplate::query()->findOrFail($templateId);
         if ($template->certificates()->exists()) {
-            session()->flash('error', 'Template yang sudah digunakan tidak dapat diubah agar sertifikat lama tetap konsisten. Buat template baru untuk desain lain.');
+            $this->toastWarning('Template yang sudah digunakan tidak dapat diubah agar sertifikat lama tetap konsisten. Buat template baru untuk desain lain.');
 
             return;
         }
@@ -48,7 +51,7 @@ class Index extends Component
     public function save(): void
     {
         $template = $this->editingId ? CertificateTemplate::query()->findOrFail($this->editingId) : new CertificateTemplate;
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'form.name' => ['required', 'string', 'max:120', Rule::unique('certificate_templates', 'name')->ignore($template)],
             'form.front_heading' => ['required', 'string', 'max:160'],
             'form.front_subheading' => ['required', 'string', 'max:255'],
@@ -62,7 +65,7 @@ class Index extends Component
         $template->fill($validated)->save();
         $this->showForm = false;
         $this->editingId = null;
-        session()->flash('success', 'Desain template berhasil disimpan. Aktifkan untuk menggunakannya pada sertifikat baru.');
+        $this->toastSuccess('Desain template berhasil disimpan. Aktifkan untuk menggunakannya pada sertifikat baru.');
     }
 
     public function activate(int $templateId): void
@@ -70,19 +73,19 @@ class Index extends Component
         $template = CertificateTemplate::query()->findOrFail($templateId);
         CertificateTemplate::query()->update(['is_active' => false]);
         $template->update(['is_active' => true]);
-        session()->flash('success', 'Template '.$template->name.' aktif untuk sertifikat baru.');
+        $this->toastSuccess('Template '.$template->name.' aktif untuk sertifikat baru.');
     }
 
     public function delete(int $templateId): void
     {
         $template = CertificateTemplate::query()->findOrFail($templateId);
         if ($template->is_active || $template->certificates()->exists()) {
-            session()->flash('error', 'Template aktif atau template yang sudah digunakan tidak dapat dihapus.');
+            $this->toastWarning('Template aktif atau template yang sudah digunakan tidak dapat dihapus.');
 
             return;
         }
         $template->delete();
-        session()->flash('success', 'Template berhasil dihapus.');
+        $this->toastSuccess('Template berhasil dihapus.');
     }
 
     public function closeForm(): void

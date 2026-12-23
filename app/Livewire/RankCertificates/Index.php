@@ -2,6 +2,7 @@
 
 namespace App\Livewire\RankCertificates;
 
+use App\Support\NotifiesUsers;
 use App\Models\RankCertificate;
 use App\Models\SchoolSetting;
 use App\Models\Student;
@@ -16,6 +17,8 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use NotifiesUsers;
+
     use WithPagination;
 
     public string $studentId = '';
@@ -27,7 +30,7 @@ class Index extends Component
 
     public function save(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'studentId' => ['required', 'integer', 'exists:students,id'],
             'rank' => ['required', 'integer', 'min:1', 'max:999'],
         ]);
@@ -35,6 +38,7 @@ class Index extends Component
         $student = $this->eligibleStudents()->firstWhere('id', (int) $validated['studentId']);
         if (! $student) {
             $this->addError('studentId', 'Pilih siswa aktif dari kelas X atau XI.');
+            $this->toastWarning('Pilih siswa aktif dari kelas X atau XI.');
 
             return;
         }
@@ -64,6 +68,8 @@ class Index extends Component
             return $rankCertificate;
         });
 
+        session()->flash('success', 'Sertifikat peringkat '.$rankCertificate->rank.' berhasil diterbitkan.');
+
         $this->redirectRoute('rank-certificates.show', ['rankCertificate' => $rankCertificate], navigate: true);
     }
 
@@ -71,7 +77,7 @@ class Index extends Component
     {
         $this->currentPeriodCertificates()->findOrFail($rankCertificateId)->delete();
         $this->resetPage();
-        session()->flash('success', 'Sertifikat peringkat kelas berhasil dihapus.');
+        $this->toastSuccess('Sertifikat peringkat kelas berhasil dihapus.');
     }
 
     public function selectAll(): void
@@ -90,7 +96,7 @@ class Index extends Component
 
     public function printSelected(): void
     {
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'selectedRankCertificateIds' => ['required', 'array', 'min:1'],
             'selectedRankCertificateIds.*' => ['required', 'integer', 'distinct', 'exists:rank_certificates,id'],
         ]);

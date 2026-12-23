@@ -6,9 +6,11 @@ use App\Models\Major;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Services\StudentImportService;
+use App\Support\NotifiesUsers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -17,6 +19,7 @@ use Livewire\WithPagination;
 
 class Index extends Component
 {
+    use NotifiesUsers;
     use WithFileUploads;
     use WithPagination;
 
@@ -75,7 +78,7 @@ class Index extends Component
     public function save(): void
     {
         $student = $this->editingId ? Student::query()->findOrFail($this->editingId) : new Student;
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'form.student_number' => ['required', 'string', 'max:30', Rule::unique('students', 'student_number')->ignore($student)],
             'form.name' => ['required', 'string', 'max:255'],
             'form.status' => ['required', Rule::in(['active', 'graduated'])],
@@ -94,27 +97,32 @@ class Index extends Component
 
         $this->showForm = false;
         $this->resetForm();
-        session()->flash('success', 'Data peserta didik berhasil disimpan.');
+        $this->toastSuccess('Data peserta didik berhasil disimpan.');
 
-        $this->redirectRoute('students.index');
     }
 
     public function delete(int $studentId): void
     {
         $student = Student::query()->findOrFail($studentId);
         if ($student->internships()->exists()) {
-            session()->flash('error', 'Siswa memiliki riwayat Prakerin dan tidak dapat dihapus.');
+            $this->toastWarning('Siswa memiliki riwayat Prakerin dan tidak dapat dihapus.');
 
             return;
         }
         $student->delete();
-        session()->flash('success', 'Data peserta didik berhasil dihapus.');
+        $this->toastSuccess('Data peserta didik berhasil dihapus.');
     }
 
     public function importSpreadsheet(): void
     {
-        $this->validate(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
-        $this->importSummary = app(StudentImportService::class)->import($this->spreadsheet);
+        $this->validateWithToast(['spreadsheet' => ['required', 'file', 'extensions:xlsx', 'max:10240']]);
+        try {
+            $this->importSummary = app(StudentImportService::class)->import($this->spreadsheet);
+        } catch (ValidationException $exception) {
+            $this->toastError($exception->validator->errors()->first());
+            throw $exception;
+        }
+        $this->toastSuccess($this->importSummary['imported'].' siswa berhasil diimpor'.($this->importSummary['skipped'] > 0 ? ', '.$this->importSummary['skipped'].' baris dilewati.' : '.'));
         $this->reset('spreadsheet');
         $this->resetPage();
     }
@@ -126,7 +134,6 @@ class Index extends Component
         $this->resetForm();
         $this->resetValidation();
         if (request()->routeIs('students.create', 'students.edit')) {
-            $this->redirectRoute('students.index');
 
             return;
         }

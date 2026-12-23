@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Certificates;
 
+use App\Support\NotifiesUsers;
 use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\Internship;
@@ -14,6 +15,8 @@ use Livewire\Component;
 
 class Create extends Component
 {
+    use NotifiesUsers;
+
     public array $selectedInternshipIds = [];
 
     public string $numberPrefix = 'SMKN1Krangkeng/TKJ/PKL';
@@ -62,7 +65,7 @@ class Create extends Component
     public function issue()
     {
         Internship::syncStatusesFromDate();
-        $validated = $this->validate([
+        $validated = $this->validateWithToast([
             'selectedInternshipIds' => ['required', 'array', 'min:1'],
             'selectedInternshipIds.*' => ['required', 'integer', 'distinct', 'exists:internships,id'],
             'numberPrefix' => ['required', 'string', 'max:50', 'regex:/^[\pL\pN][\pL\pN.\/_-]*$/u'],
