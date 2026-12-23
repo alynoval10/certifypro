@@ -149,6 +149,7 @@ class Create extends Component
         }
 
         return Internship::query()
+            ->whereHas('academicYear', fn ($years) => $years->whereNull('closed_at'))
             ->where('academic_year_id', AcademicPeriod::yearId())
             ->where('semester', AcademicPeriod::semester())
             ->where('status', 'completed')
