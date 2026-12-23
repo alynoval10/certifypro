@@ -39,6 +39,15 @@ class InternshipSchedule
         $monitoring = $internship->monitoring_date
             ? Carbon::parse($internship->monitoring_date)->startOfDay()
             : $this->monitoringDateBetween($start, $pickup);
+        return $this->timelineBetween($start, $monitoring, $pickup);
+    }
+
+    /** @return array{monitoring_date: Carbon, pickup_date: Carbon, progress: int, monitoring_position: int} */
+    public function timelineBetween(string|Carbon $deliveryDate, string|Carbon $monitoringDate, string|Carbon $pickupDate): array
+    {
+        $start = Carbon::parse($deliveryDate)->startOfDay();
+        $pickup = Carbon::parse($pickupDate)->startOfDay();
+        $monitoring = Carbon::parse($monitoringDate)->startOfDay();
         $totalDays = max(1, (int) $start->diffInDays($pickup));
         $monitoringPosition = min(100, max(0, (int) round($start->diffInDays($monitoring) / $totalDays * 100)));
         $today = today();

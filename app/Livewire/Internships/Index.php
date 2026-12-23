@@ -334,12 +334,18 @@ class Index extends Component
                 ->where('semester', AcademicPeriod::semester())
                 ->orderBy('company_id')->orderBy('start_date')
                 ->get()->groupBy('company_id')->map(function ($placements) {
+                    $scheduler = app(InternshipSchedule::class);
+                    $startDate = $placements->sortBy(fn (Internship $item) => $item->start_date->timestamp)->first()->start_date;
+                    $pickupDate = $placements->sortBy(fn (Internship $item) => $item->end_date->timestamp)->last()->end_date;
+                    $monitoringDates = $placements->map(fn (Internship $item) => $scheduler->timeline($item)['monitoring_date'])->sortBy(fn ($date) => $date->getTimestamp())->values();
+                    $monitoringDate = $monitoringDates->get((int) floor(($monitoringDates->count() - 1) / 2));
+
                     return [
                         'company' => $placements->first()->company,
-                        'placements' => $placements->map(fn (Internship $item) => [
-                            'item' => $item,
-                            ...app(InternshipSchedule::class)->timeline($item),
-                        ])->values(),
+                        'student_count' => $placements->count(),
+                        'active_count' => $placements->where('status', 'ongoing')->count(),
+                        'start_date' => $startDate,
+                        ...$scheduler->timelineBetween($startDate, $monitoringDate, $pickupDate),
                     ];
                 })->values(),
         ])->layout('layouts.app', ['title' => 'Data Prakerin', 'breadcrumb' => 'Data Prakerin']);
