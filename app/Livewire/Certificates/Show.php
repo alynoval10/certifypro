@@ -23,6 +23,10 @@ class Show extends Component
 
     public string $printSide = 'both';
 
+    public bool $showFrontCompanyLeader = true;
+
+    public bool $showBackDudiMentor = true;
+
     public function mount(Certificate $certificate): void
     {
         abort_unless($certificate->internship?->academic_year_id === AcademicPeriod::yearId() && $certificate->internship?->semester === AcademicPeriod::semester(), 404);
@@ -72,6 +76,8 @@ class Show extends Component
             'qrCode' => app(CertificateQrCode::class)->dataUri($certificate),
             'verificationUrl' => app(CertificateQrCode::class)->url($certificate),
             'printSide' => $this->printSide,
+            'showFrontCompanyLeader' => $this->showFrontCompanyLeader,
+            'showBackDudiMentor' => $this->showBackDudiMentor,
         ])->layout('layouts.certificate', ['title' => $certificate->certificate_number]);
     }
 }

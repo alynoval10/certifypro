@@ -47,7 +47,25 @@
             .certificate-inner, .certificate-frame { break-inside: avoid; }
         }
     </style>
-    @unless ($batchMode ?? false)<div class="no-print mx-auto mb-5 flex max-w-5xl flex-wrap items-center justify-between gap-3"><a wire:navigate href="{{ route('certificates.index') }}" class="back-link">← Kembali ke daftar</a><div class="flex gap-2"><a href="{{ $verificationUrl }}" target="_blank" class="secondary-button">Lihat verifikasi</a><select class="search-input" wire:model.live="printSide" aria-label="Pilih sisi sertifikat untuk dicetak"><option value="front">Depan saja</option><option value="back">Belakang saja</option><option value="both">Depan dan belakang</option></select><button type="button" onclick="window.print()" class="primary-button">Cetak {{ $printSide === 'both' ? 'depan & belakang' : ($printSide === 'front' ? 'depan' : 'belakang') }}</button></div></div>
+    @unless ($batchMode ?? false)
+        <div class="no-print mx-auto mb-5 flex max-w-5xl flex-col gap-3 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <a wire:navigate href="{{ route('certificates.index') }}" class="back-link">← Kembali ke daftar</a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ $verificationUrl }}" target="_blank" class="secondary-button">Lihat verifikasi</a>
+                    <select class="search-input" wire:model.live="printSide" aria-label="Pilih sisi sertifikat untuk dicetak"><option value="front">Depan saja</option><option value="back">Belakang saja</option><option value="both">Depan dan belakang</option></select>
+                    <button type="button" onclick="window.print()" class="primary-button">Cetak {{ $printSide === 'both' ? 'depan & belakang' : ($printSide === 'front' ? 'depan' : 'belakang') }}</button>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-3">
+                @if ($printSide !== 'back')
+                    <label class="flex items-center gap-2 text-[11px] text-slate-600"><input type="checkbox" wire:model.live="showFrontCompanyLeader" class="size-4 rounded border-slate-300 text-indigo-600">Cantumkan pimpinan DUDI di bagian depan</label>
+                @endif
+                @if ($printSide !== 'front')
+                    <label class="flex items-center gap-2 text-[11px] text-slate-600"><input type="checkbox" wire:model.live="showBackDudiMentor" class="size-4 rounded border-slate-300 text-indigo-600">Cantumkan pembimbing DUDI di bagian belakang</label>
+                @endif
+            </div>
+        </div>
     @endunless
     @if (($printSide ?? 'both') !== 'back')
     <main class="certificate-sheet mx-auto">
@@ -69,7 +87,7 @@
                     <p class="mt-3 text-sm font-medium text-slate-700">Tahun ajaran <strong class="text-slate-900">{{ $certificate->internship->academicYear?->name ?? $certificate->internship->academic_year }}</strong></p>
                 </div>
                 <div class="certificate-front-signatures relative z-10 mx-auto grid w-full max-w-3xl grid-cols-3 items-end gap-4 pb-4 text-center">
-                    <div><div class="flex h-10 flex-col justify-end"><p class="text-xs text-slate-700">{{ $template?->front_company_sign_label ?? 'Pimpinan DUDI' }}</p></div><div class="h-16"></div><p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $certificate->internship->company->leader_name ?: '________________________' }}</p><p class="invisible mt-1 text-xs">NIP.</p></div>
+                    <div><div class="flex h-10 flex-col justify-end">@if ($showFrontCompanyLeader ?? true)<p class="text-xs text-slate-700">{{ $template?->front_company_sign_label ?? 'Pimpinan DUDI' }}</p>@endif</div><div class="h-16"></div><p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ ($showFrontCompanyLeader ?? true) ? ($certificate->internship->company->leader_name ?: '________________________') : '' }}</p><p class="invisible mt-1 text-xs">NIP.</p></div>
                     <div class="flex flex-col items-center"><img src="{{ $qrCode }}" alt="Pindai QR untuk memverifikasi sertifikat {{ $certificate->certificate_number }}" class="shrink-0 bg-white p-1" style="width: 28mm; height: 28mm"><p class="mt-1 text-xs font-semibold text-slate-700">Pindai untuk verifikasi</p><p class="mt-1 text-xs text-slate-600">Terbit {{ $certificate->issued_at->format('d/m/Y') }}</p></div>
                     <div><div class="flex h-10 flex-col justify-end">@if ($school?->certificate_signature_text)<p class="text-xs text-slate-700">{{ $school->certificate_signature_text }}</p>@endif<p class="text-xs text-slate-700">{{ $template?->front_school_sign_label ?? 'Kepala Sekolah' }}</p></div><div class="h-16"></div><p class="whitespace-nowrap border-t border-slate-400 pt-2 text-xs font-bold text-slate-900">{{ $school?->principal_name ?? '________________________' }}</p><p class="mt-1 text-xs text-slate-700">NIP. {{ $school?->principal_nip ?: '........................................' }}</p></div>
                 </div>
@@ -91,7 +109,7 @@
             <div class="certificate-back-average mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border px-5 py-4" style="border-color: color-mix(in srgb, var(--template-accent) 38%, transparent); background: color-mix(in srgb, var(--template-accent) 9%, white)"><div><p class="text-[11px] font-bold uppercase tracking-[0.15em]" style="color: var(--template-primary)">Rata-rata lima aspek</p><p class="mt-1 text-[12px] text-slate-700">Predikat {{ $certificate->predicate }}</p></div><p class="text-3xl font-black tracking-tight" style="color: var(--template-primary)">{{ $certificate->internship->score !== null ? number_format((float) $certificate->internship->score, 2, ',', '.') : '—' }}<span class="ml-1 text-sm font-semibold text-slate-500">/ 100</span></p></div>
             @if ($certificate->internship->final_note)<div class="certificate-back-note mt-4 rounded-xl border border-slate-200 px-4 py-3"><p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Catatan pembimbing</p><p class="mt-1 text-[12px] leading-5 text-slate-700">{{ $certificate->internship->final_note }}</p></div>@endif
             <div class="certificate-back-signatures mt-auto pt-6 text-center text-[11px] text-slate-700" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8mm;">
-                <div class="mx-auto w-full" style="max-width: 70mm;"><p class="font-medium">{{ $template?->back_mentor_sign_label ?? 'Pembimbing DUDI' }}</p><div class="h-16"></div><p class="border-t border-slate-400 pt-2 text-[12px] font-bold text-slate-900">{{ $certificate->internship->mentor_name ?: $certificate->internship->company->mentor_name ?: '________________________' }}</p></div>
+                <div class="mx-auto w-full" style="max-width: 70mm;">@if ($showBackDudiMentor ?? true)<p class="font-medium">{{ $template?->back_mentor_sign_label ?? 'Pembimbing DUDI' }}</p>@endif<div class="h-16"></div><p class="border-t border-slate-400 pt-2 text-[12px] font-bold text-slate-900">{{ ($showBackDudiMentor ?? true) ? ($certificate->internship->mentor_name ?: $certificate->internship->company->mentor_name ?: '________________________') : '' }}</p></div>
                 <div class="mx-auto w-full" style="max-width: 70mm;"><p class="font-medium">Kepala Program Keahlian TKJ</p><div class="h-16"></div><p class="border-t border-slate-400 pt-2 text-[12px] font-bold text-slate-900">{{ $school?->program_head_name ?: '________________________' }}</p><p class="mt-1 text-[10px] text-slate-700">NIP. {{ $school?->program_head_nip ?: '........................................' }}</p></div>
             </div>
             <div class="certificate-back-footer mt-3 border-t border-amber-700/20 pt-2 text-[10px] text-slate-600">Lampiran sah sebagai satu kesatuan dengan {{ $certificate->certificate_number }} · {{ $verificationUrl }}</div>

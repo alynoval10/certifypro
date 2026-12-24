@@ -24,6 +24,18 @@
                 <option value="back">Belakang saja</option>
                 <option value="both">Depan dan belakang</option>
             </select>
+            @if ($printSide !== 'back')
+                <label class="flex items-center gap-2 text-[10px] text-slate-600">
+                    <input type="checkbox" wire:model.live="showFrontCompanyLeader" class="size-4 rounded border-slate-300 text-indigo-600">
+                    Cantumkan pimpinan DUDI
+                </label>
+            @endif
+            @if ($printSide !== 'front')
+                <label class="flex items-center gap-2 text-[10px] text-slate-600">
+                    <input type="checkbox" wire:model.live="showBackDudiMentor" class="size-4 rounded border-slate-300 text-indigo-600">
+                    Cantumkan pembimbing DUDI
+                </label>
+            @endif
             @if ($printSide === 'back')
                 <label class="flex items-center gap-2 text-[10px] text-slate-600">
                     <input type="checkbox" wire:model.live="reverseBackOrder" class="size-4 rounded border-slate-300 text-indigo-600">

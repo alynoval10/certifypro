@@ -19,6 +19,10 @@ class PrintBatch extends Component
 
     public bool $reverseBackOrder = true;
 
+    public bool $showFrontCompanyLeader = true;
+
+    public bool $showBackDudiMentor = true;
+
     public function mount(): void
     {
         $side = request()->query('side', 'both');
@@ -68,6 +72,8 @@ class PrintBatch extends Component
             'activeTemplate' => CertificateTemplate::query()->where('is_active', true)->first(),
             'printSide' => $this->printSide,
             'reverseBackOrder' => $this->reverseBackOrder,
+            'showFrontCompanyLeader' => $this->showFrontCompanyLeader,
+            'showBackDudiMentor' => $this->showBackDudiMentor,
         ])->layout('layouts.certificate', ['title' => 'Cetak banyak sertifikat']);
     }
 }
