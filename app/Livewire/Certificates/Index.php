@@ -4,6 +4,7 @@ namespace App\Livewire\Certificates;
 
 use App\Support\NotifiesUsers;
 use App\Models\Certificate;
+use App\Models\Company;
 use App\Support\AcademicPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,8 @@ class Index extends Component
     #[Url(as: 'status', except: '')]
     public string $statusFilter = '';
 
+    public string $companyFilter = '';
+
     /** @var list<int|string> */
     public array $selectedIds = [];
 
@@ -34,6 +37,41 @@ class Index extends Component
     public function updatedStatusFilter(): void
     {
         $this->resetPage();
+    }
+
+    public function updatedCompanyFilter(): void
+    {
+        $this->resetPage();
+        $this->selectedIds = [];
+    }
+
+    public function printCompanyCertificates(): mixed
+    {
+        if (! ctype_digit($this->companyFilter) || ! Company::query()->whereKey((int) $this->companyFilter)->exists()) {
+            $this->toastWarning('Pilih mitra DUDI terlebih dahulu.');
+
+            return null;
+        }
+
+        $ids = Certificate::query()
+            ->whereHas('internship', fn (Builder $internships) => $internships
+                ->where('company_id', (int) $this->companyFilter)
+                ->where('academic_year_id', AcademicPeriod::yearId())
+                ->where('semester', AcademicPeriod::semester()))
+            ->where('status', 'issued')
+            ->latest('issued_at')->latest('id')
+            ->limit(200)
+            ->pluck('id')
+            ->map(fn ($id): string => (string) $id)
+            ->all();
+
+        if ($ids === []) {
+            $this->toastWarning('DUDI ini belum memiliki sertifikat terbit pada tahun ajaran dan semester aktif.');
+
+            return null;
+        }
+
+        return redirect()->route('certificates.print-batch', ['ids' => implode(',', $ids)]);
     }
 
     public function updatedSelectedIds(): void
@@ -117,6 +155,7 @@ class Index extends Component
             'allSelectableIdsSelected' => $eligibleIds !== [] && array_diff($eligibleIds, $selectedIds) === [],
             'selectableCount' => count($eligibleIds),
             'totalIssued' => $totalIssued,
+            'companies' => Company::query()->orderBy('name')->get(['id', 'name']),
         ])->layout('layouts.app', ['title' => 'Sertifikat', 'breadcrumb' => 'Sertifikat']);
     }
 
@@ -126,6 +165,7 @@ class Index extends Component
 
         return Certificate::query()
             ->whereHas('internship', fn (Builder $internships) => $internships->where('academic_year_id', AcademicPeriod::yearId())->where('semester', AcademicPeriod::semester()))
+            ->when($this->companyFilter !== '' && ctype_digit($this->companyFilter), fn (Builder $query) => $query->whereHas('internship', fn (Builder $internships) => $internships->where('company_id', (int) $this->companyFilter)))
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $scope) use ($search): void {
                     $scope->where('certificate_number', 'like', "%{$search}%")

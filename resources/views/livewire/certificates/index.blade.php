@@ -6,6 +6,13 @@
             <p class="mt-1 text-xs text-slate-500">Kelola, cetak, dan verifikasi sertifikat peserta didik. Cetak massal maksimal 200 sertifikat.</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            <select class="search-input min-w-48" wire:model.live="companyFilter" aria-label="Pilih DUDI untuk cetak massal">
+                <option value="">Pilih DUDI untuk cetak</option>
+                @foreach ($companies as $company)
+                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                @endforeach
+            </select>
+            <button type="button" wire:click="printCompanyCertificates" @disabled($companyFilter === '') class="secondary-button">Cetak sertifikat DUDI</button>
             <button type="button" wire:click="toggleAllCertificates" @disabled($selectableCount === 0) class="secondary-button">
                 {{ $allSelectableIdsSelected ? 'Batalkan pilih semua' : 'Pilih semua ('.$selectableCount.')' }}
             </button>
